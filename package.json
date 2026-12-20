@@ -1,0 +1,25 @@
+{
+  "name": "undangan-ih",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "convert:webp": "bash scripts/convert-webp.sh"
+  },
+  "dependencies": {
+    "@astrojs/vercel": "^8.2.0",
+    "@neondatabase/serverless": "^1.0.0",
+    "@tailwindcss/vite": "^4.1.0",
+    "astro": "^5.10.0",
+    "tailwindcss": "^4.1.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@types/node": "^26.6.12",
+    "typescript": "^5.8.3"
+  }
+}

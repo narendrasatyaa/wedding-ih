@@ -1,0 +1,8 @@
+---
+import InvitationPage from '../components/InvitationPage.astro';
+
+const rawTo = Astro.url.searchParams.get('to') || '';
+const guestName = rawTo.trim().slice(0, 80);
+---
+
+<InvitationPage guestName={guestName} />

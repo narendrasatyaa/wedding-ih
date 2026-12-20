@@ -1,0 +1,386 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-hand: "Caveat", cursive;
+
+  --color-emerald-deep: #093222;
+  --color-emerald-mid: #0f4631;
+  --color-cream: #f4ecd8;
+  --color-cream-soft: #faf5e8;
+  --color-mint: #d7f8d6;
+  --color-gold: #d9a74a;
+  --color-gold-dark: #7a4d0e;
+  --color-maroon: #5a1116;
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: #093222;
+    color: #f4ecd8;
+    font-family: var(--font-sans);
+  }
+
+  body.cover-locked {
+    overflow: hidden;
+  }
+}
+
+.bg-linen {
+  background-color: #093222;
+  background-image:
+    linear-gradient(to bottom, rgba(7, 36, 24, 0.34), rgba(7, 36, 24, 0.46)),
+    url('/images/latar-utama.webp');
+  background-size: cover;
+  background-position: center;
+  background-attachment: scroll;
+}
+
+.paper-note {
+  background-color: rgba(250, 245, 232, 0.96);
+  color: #1d2b22;
+  box-shadow: 0 14px 36px rgba(6, 26, 17, 0.24);
+}
+
+.scrapbook-card {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+  filter: drop-shadow(0 14px 24px rgba(4, 20, 13, 0.42));
+}
+
+.scrapbook-card:hover {
+  transform: rotate(0deg) translateY(-3px);
+}
+
+/* Cover parting curtains */
+.cover-curtain-left,
+.cover-curtain-right {
+  transition: transform 0.85s cubic-bezier(0.76, 0, 0.24, 1);
+  will-change: transform;
+}
+
+#cover-overlay.is-opening .cover-curtain-left {
+  transform: translateX(-104%);
+}
+
+#cover-overlay.is-opening .cover-curtain-right {
+  transform: translateX(104%);
+}
+
+#cover-overlay.is-opening .cover-center-card {
+  opacity: 0;
+  transform: scale(0.95) translateY(-10px);
+}
+
+/* Opening Camera Dolly-Out reveal (inspired by Viding #193) */
+.dolly-stage {
+  transform: scale(1.2);
+  opacity: 0.25;
+  transition:
+    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.9s ease;
+  will-change: transform, opacity;
+}
+
+.dolly-stage.is-entered {
+  transform: scale(1);
+  opacity: 1;
+}
+
+/* Staggered word/character calligraphy reveal (inspired by Viding #193) */
+.split-unit {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.45s ease var(--split-delay, 0ms),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--split-delay, 0ms);
+}
+
+[data-split-text].is-visible .split-unit {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Tabletop diorama entrance animations (run once on scroll or replay) */
+@keyframes tableSlideLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-36%) rotate(-4deg) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes tablePopSoft {
+  0% {
+    opacity: 0;
+    transform: scale(0.76) translateY(-10px);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.04) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes tableSlideRight {
+  0% {
+    opacity: 0;
+    transform: translateX(38%) rotate(5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) rotate(0deg);
+  }
+}
+
+@keyframes tableSlideBottomLeft {
+  0% {
+    opacity: 0;
+    transform: translate(-30%, 28%) rotate(-14deg) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes tableStampDrop {
+  0% {
+    opacity: 0;
+    transform: scale(1.16) translateY(-20px) rotate(-6deg);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(0.98) translateY(1px) rotate(0.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spinSlow 5s linear infinite;
+}
+
+/* Tabletop interactive flat-lay stage */
+.tabletop-stage {
+  background-color: #d9edd4;
+  background-image: url('/images/taplak-samara.webp');
+  background-size: 118% auto;
+  background-position: center;
+}
+
+.table-piece {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  filter: drop-shadow(0 12px 20px rgba(8, 34, 22, 0.28));
+  transition: transform 0.3s ease, filter 0.3s ease;
+  will-change: transform, opacity;
+}
+
+.tabletop-stage.is-playing .table-piece--maem {
+  animation: tableSlideBottomLeft 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+}
+
+.tabletop-stage.is-playing .table-piece--koran {
+  animation: tableSlideRight 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
+}
+
+.tabletop-stage.is-playing .table-piece--istiwalk {
+  animation: tablePopSoft 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.48s forwards;
+}
+
+.tabletop-stage.is-playing .table-piece--phone {
+  animation: tableSlideLeft 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.68s forwards;
+}
+
+.tabletop-stage.is-playing .table-piece--khitbah {
+  animation: tableStampDrop 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.92s forwards;
+}
+
+.table-piece:hover,
+.table-piece.is-popped {
+  z-index: 40 !important;
+  filter: drop-shadow(0 18px 26px rgba(8, 34, 22, 0.4));
+}
+
+.table-piece > img {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.table-piece:hover > img,
+.table-piece.is-popped > img {
+  transform: scale(1.04) translateY(-3px);
+}
+
+.table-piece--koran:hover > img,
+.table-piece--koran.is-popped > img {
+  transform: translateX(-14%) scale(1.04);
+}
+
+/* Interactive RSVP envelope — smooth 3D flap + letter slide + grid-row unfold */
+.rsvp-envelope-scene {
+  perspective: 1000px;
+}
+
+.rsvp-envelope-flap {
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.rsvp-letter-peek {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.14s, opacity 0.4s ease 0.14s;
+  will-change: transform, opacity;
+}
+
+.rsvp-envelope-btn.is-opened .rsvp-envelope-flap {
+  transform: rotateX(170deg);
+}
+
+.rsvp-envelope-btn.is-opened .rsvp-letter-peek {
+  transform: translateY(-28%);
+}
+
+.rsvp-envelope-btn.is-opened .rsvp-wax-seal {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.7);
+}
+
+.rsvp-collapse {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s ease,
+    margin 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rsvp-collapse > div {
+  overflow: hidden;
+}
+
+.rsvp-collapse.is-collapsed {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-bottom: 0;
+  pointer-events: none;
+}
+
+.rsvp-expand {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    grid-template-rows 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.5s ease 0.1s,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.05s;
+}
+
+.rsvp-expand > div {
+  overflow: hidden;
+}
+
+.rsvp-expand.is-expanded {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Oval scratch-to-reveal canvas */
+.scratch-canvas {
+  touch-action: none;
+  cursor: grab;
+  transition: opacity 0.6s ease;
+}
+
+.scratch-canvas:active {
+  cursor: grabbing;
+}
+
+.scratch-canvas.is-revealed {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Tap-to-reveal 2.5D story card overlay (works on mobile & desktop split column) */
+.story-tap-overlay {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.story-tap-card.is-open .story-tap-overlay {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.story-tap-card.is-open .story-tap-hint {
+  opacity: 0;
+}
+
+/* Subtle calm scroll reveal */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.6s ease var(--reveal-delay, 0ms),
+    transform 0.6s ease var(--reveal-delay, 0ms);
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin-slow {
+    animation: none;
+  }
+  .dolly-stage {
+    transform: none;
+    opacity: 1;
+    transition: none;
+  }
+  .split-unit {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .table-piece {
+    opacity: 1;
+    animation: none !important;
+  }
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

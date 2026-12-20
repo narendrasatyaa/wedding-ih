@@ -1,0 +1,33 @@
+---
+import InvitationPage from '../../components/InvitationPage.astro';
+import { ensureSchema, getSql, isDbConfigured } from '../../lib/db';
+
+const slug = (Astro.params.slug || '').trim();
+let guestName = '';
+let matchedSlug = '';
+
+if (slug && isDbConfigured()) {
+  try {
+    await ensureSchema();
+    const sql = getSql();
+    const rows = await sql`SELECT slug, name FROM guests WHERE slug = ${slug} LIMIT 1`;
+    if (rows.length > 0) {
+      guestName = String(rows[0].name);
+      matchedSlug = String(rows[0].slug);
+    }
+  } catch (err) {
+    console.error('Lookup guest slug failed:', err);
+  }
+}
+
+if (!guestName && slug) {
+  // Fallback readable name from slug if DB not configured or slug not registered
+  guestName = slug
+    .split('-')
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
+}
+---
+
+<InvitationPage guestName={guestName} guestSlug={matchedSlug} />

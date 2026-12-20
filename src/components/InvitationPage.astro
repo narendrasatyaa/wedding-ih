@@ -1,0 +1,1469 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { WEDDING } from "../config/wedding";
+
+interface Props {
+  guestName?: string;
+  guestSlug?: string;
+}
+
+const { guestName = "", guestSlug = "" } = Astro.props;
+const displayGuest = guestName.trim() || "Saudara/i & Sahabat";
+
+function extractIframeSrc(input: string): string {
+  const trimmed = input.trim();
+  if (!trimmed) return "";
+  const match = trimmed.match(/src=["']([^"']+)["']/i);
+  return match ? match[1] : trimmed;
+}
+
+const resolvedMapsEmbedUrl = extractIframeSrc(WEDDING.media.mapsEmbedUrl);
+---
+
+<BaseLayout
+  title={
+    guestName
+      ? `Undangan untuk ${guestName} — ${WEDDING.siteTitle}`
+      : WEDDING.siteTitle
+  }
+  bodyClass="cover-locked"
+>
+  <!-- 1. COVER / AMPLOP FULLSCREEN (tenang sebelum dibuka, terbelah seperti tirai saat diklik) -->
+  <section
+    id="cover-overlay"
+    class="fixed inset-0 z-50 flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-x-hidden overflow-y-auto px-4 py-6"
+  >
+    <div
+      aria-hidden="true"
+      class="cover-curtain-left bg-linen pointer-events-none fixed inset-y-0 left-0 w-1/2 border-r border-gold/25 shadow-2xl"
+    ></div>
+    <div
+      aria-hidden="true"
+      class="cover-curtain-right bg-linen pointer-events-none fixed inset-y-0 right-0 w-1/2 border-l border-gold/25 shadow-2xl"
+    ></div>
+
+    <div class="cover-center-card relative z-10 mx-auto flex w-full max-w-md flex-col items-center justify-center transition-all duration-500 sm:max-w-lg">
+      <div class="relative flex aspect-square w-full max-w-[330px] items-center justify-center sm:max-w-[430px]">
+        <img
+          src="/images/open-paper.webp"
+          alt="Kertas undangan"
+          class="pointer-events-none absolute inset-0 h-full w-full object-contain drop-shadow-[0_24px_45px_rgba(0,0,0,0.45)]"
+        />
+        <img
+          src="/images/flower.webp"
+          alt=""
+          aria-hidden="true"
+          class="pointer-events-none absolute -bottom-2 left-1/2 z-20 w-[104%] max-w-none -translate-x-1/2 object-contain drop-shadow-md"
+        />
+
+        <div class="relative z-10 flex w-[78%] flex-col items-center justify-center text-center text-[#243227]">
+          <img
+            src="/images/bismillah.webp"
+            alt="Bismillahirrahmanirrahim"
+            class="w-24 sm:w-32"
+          />
+          <img
+            src="/images/hati-bahagia.webp"
+            alt="Hanggar & Istiwa — Hati Bahagia"
+            class="mt-2 w-48 object-contain drop-shadow-[0_4px_12px_rgba(122,77,14,0.22)] sm:w-60"
+          />
+          <img
+            src="/images/letter-ih.webp"
+            alt="The Wedding of Istiwa & Hanggar"
+            class="mt-1.5 w-36 drop-shadow-[0_2px_2px_rgba(255,255,255,0.7)] sm:w-44"
+          />
+          <p class="mt-1 font-serif text-[11px] font-semibold tracking-[0.14em] text-gold-dark uppercase sm:text-xs">
+            {WEDDING.event.dayLabel}
+          </p>
+        </div>
+      </div>
+
+      <div class="relative z-20 mt-4 flex w-full max-w-[300px] flex-col items-center text-center sm:mt-5 sm:max-w-xs">
+        <div class="w-full rounded-2xl border border-gold/40 bg-cream/95 px-5 py-2.5 text-emerald-deep shadow-xl backdrop-blur-xs">
+          <p class="text-[10px] font-semibold tracking-[0.2em] text-emerald-deep/70 uppercase sm:text-[11px]">
+            Kepada Yth.
+          </p>
+          <p class="mt-0.5 break-words font-serif text-xl font-bold text-emerald-deep sm:text-2xl">
+            {displayGuest}
+          </p>
+        </div>
+
+        <button
+          id="open-invitation-btn"
+          type="button"
+          class="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-full bg-gold px-7 py-3 text-sm font-bold tracking-wide text-emerald-deep shadow-xl transition hover:brightness-110"
+        >
+          <span>Buka Undangan</span>
+          <svg
+            class="h-4 w-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M19 9l-7 7-7-7"
+            />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. VIDING-STYLE SPLIT SCREEN SHELL (Desktop: Fixed Left Stage + Scrollable Right Storybook; Mobile: Full-Width Column) -->
+  <div class="relative min-h-screen w-full lg:flex">
+    <!-- DESKTOP LEFT FIXED AMBIENT STAGE (~62%) -->
+    <aside
+      aria-label="Sampul Istiwa & Hanggar"
+      class="bg-linen hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-[calc(100%-460px)] xl:w-[calc(100%-490px)] lg:flex-col lg:items-center lg:justify-center lg:overflow-hidden lg:border-r lg:border-gold/25 lg:px-10"
+    >
+      <!-- Subtle antique-gold inner border frame -->
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-6 rounded-3xl border border-gold/20"
+      ></div>
+
+      <div class="relative z-10 flex max-w-lg flex-col items-center text-center">
+        <p class="font-serif text-xs font-semibold tracking-[0.28em] text-gold uppercase">
+          Hari Raya Istimewa
+        </p>
+
+        <img
+          src="/images/letter-ih.webp"
+          alt="The Wedding of Istiwa & Hanggar"
+          class="mt-4 w-72 xl:w-80 drop-shadow-[0_12px_28px_rgba(0,0,0,0.45)]"
+        />
+
+        <div class="my-5 h-px w-24 bg-gold/40"></div>
+
+        <p class="font-serif text-xl font-medium text-cream">
+          {WEDDING.bride.fullName}
+        </p>
+        <p class="my-0.5 font-hand text-2xl text-gold">&amp;</p>
+        <p class="font-serif text-xl font-medium text-cream">
+          {WEDDING.groom.fullName}
+        </p>
+
+        <p class="mt-5 text-sm text-cream/80">
+          {WEDDING.event.dayLabel} &middot; {WEDDING.event.hijriLabel}
+        </p>
+        <p class="mt-1 text-xs text-cream/65">
+          {WEDDING.event.venueName}, Sirampog, Brebes
+        </p>
+
+        <div class="mt-7 rounded-2xl border border-gold/30 bg-emerald-deep/75 px-6 py-3 backdrop-blur-xs">
+          <p class="text-[10px] font-semibold tracking-[0.22em] text-gold uppercase">
+            Undangan Untuk
+          </p>
+          <p class="mt-0.5 font-serif text-xl font-semibold text-cream">
+            {displayGuest}
+          </p>
+        </div>
+
+        <!-- <p class="mt-8 text-[11px] tracking-[0.18em] text-cream/50 uppercase">
+          Gulir kolom kanan untuk membaca kisah
+        </p> -->
+      </div>
+
+      <!-- Bottom botanical wreath framing the ambient desktop panel -->
+      <!-- <img
+        src="/images/flower.webp"
+        alt=""
+        aria-hidden="true"
+        class="pointer-events-none absolute -bottom-10 left-1/2 w-[92%] max-w-2xl -translate-x-1/2 opacity-80 drop-shadow-xl"
+      /> -->
+    </aside>
+
+    <!-- RIGHT SCROLLABLE STORYBOOK COLUMN (100% width on mobile, 460–490px on desktop) -->
+    <main
+      id="invitation-content"
+      class="bg-linen relative w-full overflow-x-clip lg:ml-auto lg:w-[460px] xl:w-[490px] lg:shadow-[-20px_0_60px_rgba(0,0,0,0.45)]"
+    >
+      <!-- BABAK 1: PEMBUKA — DOLLY-OUT REVEAL + DOILY MUKADIMAH + BUNGA -->
+      <section class="relative px-5 pt-12 pb-10 text-center sm:px-7 sm:pt-14">
+        <div
+          id="opening-dolly"
+          class="dolly-stage mx-auto flex flex-col items-center"
+        >
+          <img
+            src="/images/letter-ih.webp"
+            alt="The Wedding of Istiwa & Hanggar"
+            class="w-52 drop-shadow-[0_10px_24px_rgba(0,0,0,0.45)] sm:w-60"
+          />
+          <p
+            data-split-text
+            class="mt-3 font-serif text-xs font-semibold tracking-[0.24em] text-gold uppercase"
+          >
+            Hari Raya Istimewa
+          </p>
+          <p class="mt-1 text-xs text-cream/85">
+            {WEDDING.event.dayLabel} &middot; {WEDDING.event.hijriLabel}
+          </p>
+
+          <!-- Doily Mukadimah dengan bunga melingkari tepi bawah -->
+          <div class="relative mt-8 flex aspect-square w-full max-w-[360px] items-center justify-center sm:max-w-[390px]">
+            <img
+              src="/images/open-paper.webp"
+              alt=""
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-0 h-full w-full object-contain drop-shadow-[0_22px_44px_rgba(0,0,0,0.45)]"
+            />
+            <img
+              src="/images/flower.webp"
+              alt=""
+              aria-hidden="true"
+              class="pointer-events-none absolute -bottom-4 left-1/2 z-20 w-[106%] max-w-none -translate-x-1/2 object-contain drop-shadow-lg"
+            />
+
+            <div class="relative z-10 flex w-[70%] flex-col items-center px-1 pb-5 text-center text-[#5c3710]">
+              <img
+                src="/images/bismillah.webp"
+                alt="Bismillahirrahmanirrahim"
+                class="w-28 sm:w-36"
+              />
+              <p class="mt-2.5 font-serif text-sm font-bold italic leading-snug text-[#7a4a14] sm:text-lg">
+                Atas Berkat Rahmat
+                <br />
+                Allah Tabaraka wa Ta&apos;ala
+              </p>
+              <p class="mt-2.5 text-[11px] leading-relaxed text-[#4b3116] sm:text-xs">
+                Berawal dari perkenalan yang tidak disangka menjadi titik niat
+                untuk melangsungkan perjalanan ibadah panjang bersama.
+              </p>
+              <p class="mt-1.5 text-[11px] leading-relaxed text-[#4b3116] sm:text-xs">
+                Ketetapan yang bukan kebetulan, semua telah tertulis dengan
+                Pena-Nya.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BABAK 2: KISAH POP-UP BOOK — SEBELUM DIPERTEMUKAN (TANPA GARIS SEKAT KAKU) -->
+      <section class="relative px-5 py-12 sm:px-7">
+        <div data-reveal class="text-center">
+          <p class="font-serif text-base italic text-cream/90 sm:text-lg">
+            Alhamdulillaahi rabbil&apos;aalamiin
+            <br />
+            Allahumma shalli &apos;ala sayyidina Muhammad
+          </p>
+          <div class="mx-auto my-4 h-px w-16 bg-gold/40"></div>
+          <h2 data-split-text class="font-hand text-3xl text-gold sm:text-4xl">
+            Sebelum dipertemukan...
+          </h2>
+        </div>
+
+        <div class="mt-9 space-y-10">
+          <!-- 01: Jogja & Sumbawa (2.5D Tap-to-Reveal Story Sticker) -->
+          <div data-reveal>
+            <button
+              type="button"
+              data-story-card
+              aria-expanded="false"
+              class="story-tap-card group relative block w-full cursor-pointer overflow-hidden rounded-2xl text-left focus:outline-none focus:ring-2 focus:ring-gold/70"
+            >
+              <img
+                src="/images/jogja-sumbawa.webp"
+                alt="Hanggar di Jogja dan Istiwa di Sumbawa"
+                loading="lazy"
+                class="scrapbook-card block w-full"
+              />
+
+              <!-- Clear cue badge -->
+              <span class="story-tap-hint absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full border border-gold/55 bg-emerald-deep/92 px-3 py-1.5 text-[11px] font-semibold text-cream shadow-lg backdrop-blur-xs transition-opacity duration-300">
+                <svg
+                  class="h-3.5 w-3.5 text-gold"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"
+                  />
+                </svg>
+                <span>Ketuk foto · lihat cerita</span>
+              </span>
+
+              <!-- Pop-up overlay story description -->
+              <div class="story-tap-overlay absolute inset-0 flex flex-col justify-between bg-[#07261b]/92 p-5 text-cream backdrop-blur-xs">
+                <div>
+                  <p class="font-hand text-lg text-gold">
+                    01 &middot; Dua Kota, Dua Cerita
+                  </p>
+                  <h3 class="mt-0.5 font-serif text-xl font-semibold text-cream">
+                    Hanggar di Jogja, Istiwa di Sumbawa
+                  </h3>
+                  <p class="mt-2.5 text-xs leading-relaxed text-cream/90 sm:text-sm">
+                    Masing-masing punya kisah dan cerita. Istiwa mengambil
+                    keputusan untuk merelakan jarak, mengkayakan pengamalan
+                    hidup, dan mengabdikan diri dengan merantau.
+                  </p>
+                </div>
+                <span class="self-end rounded-full border border-gold/40 px-3 py-1 text-[11px] font-medium text-gold">
+                  Ketuk lagi untuk tutup
+                </span>
+              </div>
+            </button>
+            <p class="mt-2.5 text-center font-hand text-lg text-cream/85">
+              01 &middot; Hanggar di Jogja, Istiwa di Sumbawa
+            </p>
+          </div>
+
+          <!-- 02: Peta Jarak & Jejak Organisasi (terbuka langsung tanpa overlay, sebagai jeda visual) -->
+          <div data-reveal class="space-y-4">
+            <div class="relative mx-auto flex items-center justify-center px-1">
+              <img
+                src="/images/peta-jarak-tempuh.webp"
+                alt="Peta jarak tempuh Yogyakarta ke Sumbawa"
+                loading="lazy"
+                class="scrapbook-card w-[84%] -rotate-1"
+              />
+              <img
+                src="/images/pin-fim.webp"
+                alt="Pin Forum Indonesia Muda"
+                loading="lazy"
+                class="relative z-10 -ml-10 mt-14 h-14 w-14 shrink-0 -rotate-6 object-contain drop-shadow-lg transition-transform duration-300 hover:rotate-6 hover:scale-110"
+              />
+              <img
+                src="/images/pin-ahlan.webp"
+                alt="Pin Ahlan"
+                loading="lazy"
+                class="relative z-20 -ml-4 -mt-12 h-14 w-14 shrink-0 rotate-6 object-contain drop-shadow-lg transition-transform duration-300 hover:-rotate-6 hover:scale-110"
+              />
+            </div>
+
+            <div class="rounded-2xl border border-gold/25 bg-emerald-deep/70 p-5 text-center shadow-lg">
+              <p class="font-hand text-lg text-gold">
+                02 &middot; Jarak &amp; Organisasi
+              </p>
+              <p class="mt-1.5 text-xs leading-relaxed text-cream/90 sm:text-sm">
+                Hanggar menempuh pengalaman organisasi ke organisasi; dari jalur
+                itu menjadi sebab ia dapat bertemu Istiwa.
+              </p>
+            </div>
+          </div>
+
+          <!-- 03: Stasiun Tugu (2.5D Tap-to-Reveal Story Sticker) -->
+          <div data-reveal>
+            <button
+              type="button"
+              data-story-card
+              aria-expanded="false"
+              class="story-tap-card group relative block w-full cursor-pointer overflow-hidden rounded-2xl text-left focus:outline-none focus:ring-2 focus:ring-gold/70"
+            >
+              <img
+                src="/images/stasiun-tugu.webp"
+                alt="Ilustrasi pertemuan di Stasiun Yogyakarta"
+                loading="lazy"
+                class="scrapbook-card block w-full"
+              />
+
+              <span class="story-tap-hint absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full border border-gold/55 bg-emerald-deep/92 px-3 py-1.5 text-[11px] font-semibold text-cream shadow-lg backdrop-blur-xs transition-opacity duration-300">
+                <svg
+                  class="h-3.5 w-3.5 text-gold"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"
+                  />
+                </svg>
+                <span>Ketuk foto · lihat cerita</span>
+              </span>
+
+              <div class="story-tap-overlay absolute inset-0 flex flex-col justify-between bg-[#07261b]/92 p-5 text-cream backdrop-blur-xs">
+                <div>
+                  <p class="font-hand text-lg text-gold">
+                    03 &middot; Momen yang Menjadi Mula
+                  </p>
+                  <h3 class="mt-0.5 font-serif text-xl font-semibold text-cream">
+                    Dari Sapaan Menuju Niat Baik
+                  </h3>
+                  <p class="mt-2 text-xs leading-relaxed text-cream/90 sm:text-sm">
+                    Hingga dalam suatu sempat dari peristiwa penting menjadi
+                    mula, sapaan itu menyemai benih kasih sayang yang tumbuh
+                    atas ijin-Nya. Frekuensi, duka-lara, dan tawa-canda mewarnai
+                    proses menuju keputusan indah untuk menikah.
+                  </p>
+                </div>
+                <span class="self-end rounded-full border border-gold/40 px-3 py-1 text-[11px] font-medium text-gold">
+                  Ketuk lagi untuk tutup
+                </span>
+              </div>
+            </button>
+            <p class="mt-2.5 text-center font-hand text-lg text-cream/85">
+              03 &middot; Dari Sapaan Menuju Niat Baik
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- BABAK 3: DI ATAS MEJA — DIORAMA FLAT-LAY BERANIMASI -->
+      <section class="relative px-5 py-10 sm:px-7">
+        <div data-reveal class="mb-6 text-center">
+          <p class="font-hand text-xl text-gold">04 &middot; Menuju Khitbah</p>
+          <h2
+            data-split-text
+            class="mt-0.5 font-serif text-3xl font-semibold text-cream"
+          >
+            Cerita di Atas Meja
+          </h2>
+        </div>
+
+        <div
+          data-reveal
+          class="rounded-[2rem] border border-gold/35 bg-cream/95 p-2.5 shadow-[0_24px_60px_rgba(0,0,0,0.45)]"
+        >
+          <div
+            id="tabletop-stage"
+            class="tabletop-stage relative aspect-[4/5] w-full overflow-hidden rounded-[1.5rem]"
+          >
+            <!-- 1. Maem Enak -->
+            <div
+              class="table-piece table-piece--maem"
+              style="bottom: 1%; left: -14%; width: 54%; z-index: 20;"
+              title="Maem Enak"
+            >
+              <img
+                src="/images/maem-enak.webp"
+                alt="Hidangan di atas meja"
+                loading="lazy"
+                class="w-full"
+              />
+            </div>
+
+            <!-- 2. Koran Perunggu -->
+            <div
+              class="table-piece table-piece--koran"
+              style="top: 4%; right: -24%; width: 56%; z-index: 15;"
+              title="Koran Perunggu Brebes"
+            >
+              <img
+                src="/images/koran-perunggu.webp"
+                alt="Koran Perunggu Brebes"
+                loading="lazy"
+                class="w-full"
+              />
+            </div>
+
+            <!-- 3. Istiwa PiP -->
+            <div
+              class="table-piece table-piece--istiwalk"
+              style="top: 37%; left: 26%; width: 45%; z-index: 22;"
+              title="Istiwa"
+            >
+              <img
+                src="/images/istiwalk.webp"
+                alt="Potret Istiwa"
+                loading="lazy"
+                class="w-full"
+              />
+            </div>
+
+            <!-- 4. Video Call HP -->
+            <div
+              class="table-piece table-piece--phone"
+              style="top: 5.5%; left: -10%; width: 82%; z-index: 18;"
+              title="Video call"
+            >
+              <img
+                src="/images/hp-nothing.webp"
+                alt="Video call di atas meja"
+                loading="lazy"
+                class="w-full"
+              />
+            </div>
+
+            <!-- 5. Khitbah Airmail Postcard -->
+            <div
+              class="table-piece table-piece--khitbah"
+              style="bottom: 2.5%; right: -5%; width: 67%; z-index: 25;"
+              title="Khitbah, 25 Oktober 2026"
+            >
+              <img
+                src="/images/khitbah.webp"
+                alt="Khitbah, 25 Oktober 2026"
+                loading="lazy"
+                class="w-full"
+              />
+            </div>
+          </div>
+
+          <div class="mt-2.5 flex items-center justify-between gap-2 px-2 pb-1 text-emerald-deep">
+            <span class="font-hand text-lg font-semibold text-gold-dark">
+              Khitbah &middot; 25 Oktober 2026
+            </span>
+            <button
+              id="replay-tabletop-btn"
+              type="button"
+              class="cursor-pointer rounded-full bg-emerald-deep px-3 py-1 text-[11px] font-semibold text-cream transition hover:bg-emerald-mid"
+            >
+              Putar Ulang
+            </button>
+          </div>
+        </div>
+
+        <div
+          data-reveal
+          class="mt-7 rounded-2xl border border-gold/25 bg-emerald-deep/75 p-6 text-center shadow-lg"
+        >
+          <p class="font-serif text-xl font-semibold text-gold sm:text-2xl">
+            Alhamdulillahilladzi bini&apos;matihi tatimmush shalihaat
+          </p>
+          <p class="mt-2 text-sm leading-relaxed text-cream/90">
+            Bersemi dan bermekaran, bersamaan ini kami mengabarkan kegembiraan
+            untuk melangkah menuju hari akad nikah kami.
+          </p>
+        </div>
+      </section>
+
+      <!-- BABAK 4: HARI RAYA ISTIMEWA — AKAD NIKAH, COUNTDOWN & MAPS -->
+      <section id="acara" class="relative px-5 pt-2 pb-12 sm:px-7">
+        <div
+          data-reveal
+          class="overflow-hidden rounded-3xl border border-gold/35 bg-emerald-deep shadow-[0_24px_60px_rgba(0,0,0,0.5)]"
+        >
+          <img
+            src="/images/akad-nikah.webp"
+            alt="Hari Raya Istimewa - Akad Nikah Istiwa Ahlul Kafi & Hanggar Cahyo Nugroho"
+            loading="lazy"
+            class="block w-full"
+          />
+        </div>
+
+        <!-- Tagline & Countdown -->
+        <div data-reveal class="mt-10 text-center">
+          <p
+            data-split-text
+            class="font-serif text-2xl font-bold tracking-wide text-gold sm:text-3xl"
+          >
+            #HaTiBaHagia
+          </p>
+          <p class="mt-1.5 text-xs text-cream/85 sm:text-sm">
+            Harinya Istiwa bersama Hanggar mengikat janji setia selamanya
+          </p>
+
+          <div
+            id="countdown"
+            data-target={WEDDING.event.startIso}
+            class="mt-6 grid grid-cols-4 gap-2"
+          >
+            {[
+              { key: "days", label: "Hari" },
+              { key: "hours", label: "Jam" },
+              { key: "minutes", label: "Menit" },
+              { key: "seconds", label: "Detik" },
+            ].map((unit) => (
+              <div class="rounded-2xl border border-gold/30 bg-emerald-deep/75 px-1.5 py-3 shadow-lg">
+                <div
+                  data-unit={unit.key}
+                  class="font-serif text-2xl font-bold text-gold sm:text-3xl"
+                >
+                  00
+                </div>
+                <div class="mt-0.5 text-[10px] tracking-wider text-cream/75 uppercase">
+                  {unit.label}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+            <a
+              href="/api/calendar.ics"
+              class="inline-flex items-center gap-2 rounded-full bg-gold px-4 py-2 text-xs font-semibold text-emerald-deep shadow-md transition hover:brightness-110 sm:text-sm"
+            >
+              Simpan ke Kalender (.ics)
+            </a>
+            <a
+              href={WEDDING.media.mapsDirectUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-emerald-deep/70 px-4 py-2 text-xs font-semibold text-cream transition hover:bg-emerald-mid sm:text-sm"
+            >
+              Buka Google Maps
+            </a>
+          </div>
+        </div>
+
+        <!-- Google Maps Embed -->
+        <div
+          data-reveal
+          class="mt-8 rounded-3xl border border-gold/25 bg-emerald-deep/75 p-4 shadow-xl sm:p-5"
+        >
+          <div class="text-center">
+            <h3 class="font-serif text-xl font-semibold text-gold">
+              Lokasi Akad Nikah
+            </h3>
+            <p class="mt-1 text-xs font-medium text-cream sm:text-sm">
+              {WEDDING.event.venueName}
+            </p>
+            <p class="mt-0.5 text-xs text-cream/80">{WEDDING.event.address}</p>
+          </div>
+
+          <div class="mt-4 overflow-hidden rounded-2xl border border-gold/20">
+            {resolvedMapsEmbedUrl ? (
+              <iframe
+                src={resolvedMapsEmbedUrl}
+                title="Peta Lokasi Akad Nikah"
+                class="h-64 w-full"
+                style="border:0;"
+                allowfullscreen
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+              />
+            ) : (
+              <div class="flex h-64 flex-col items-center justify-center bg-black/25 px-6 text-center">
+                <p class="font-serif text-lg text-cream">
+                  Slot Embed Google Maps
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <!-- BABAK 5: SURAT DOA + AMPLOP RSVP & BUKU UCAPAN (NEON) -->
+      <section id="rsvp" class="relative px-5 py-10 sm:px-7">
+        <!-- Surat Ucapan Terima Kasih -->
+        <div
+          data-reveal
+          class="paper-note rounded-3xl border border-gold/35 p-6 text-center sm:p-7"
+        >
+          <p class="font-hand text-2xl text-gold-dark">
+            Sakinah, Mawaddah wa Rahmah
+          </p>
+          <div class="mt-3 space-y-2.5 text-xs leading-relaxed text-emerald-deep sm:text-sm">
+            <p>
+              Sebuah kesyukuran yang teramat besar bagi kami apabila dapat
+              menerima doa dan restu dari saudara, kerabat, serta sahabat yang
+              kami sayangi.
+            </p>
+            <p>
+              Kehadiran serta silaturahmi saudara, kerabat, dan sahabat sekalian
+              menjadi kebahagiaan tersendiri bagi kami.
+            </p>
+            <p>
+              Kami mengucapkan terima kasih dengan sepenuh hati. Semoga Allah
+              senantiasa mengaruniakan kelancaran dan keberkahan dalam
+              kehidupan, serta mempertemukan kita dalam kebaikan dunia dan
+              akhirat.
+            </p>
+            <p>
+              Teriring doa yang sama dan balasan kebaikan yang berlimpah untuk
+              saudara, kerabat, serta sahabat yang Allah muliakan.
+            </p>
+          </div>
+          <p class="mt-4 font-serif text-base font-bold text-gold-dark sm:text-lg">
+            Aamiin Yaa Mujiibas Sailiin. Wal &apos;afwu minkum.
+          </p>
+          <p class="mt-0.5 font-serif text-lg font-bold text-emerald-deep sm:text-xl">
+            Wassalamu&apos;alaikum warahmatullahi wabarakatuh.
+          </p>
+        </div>
+
+        <div data-reveal class="mt-12 mb-6 text-center">
+          <p class="font-hand text-xl text-gold">Konfirmasi &amp; Doa Restu</p>
+          <h2
+            data-split-text
+            class="mt-0.5 font-serif text-3xl font-semibold text-cream"
+          >
+            RSVP &amp; Buku Ucapan
+          </h2>
+        </div>
+
+        <!-- Interactive RSVP Envelope -> Smooth Unfold Form -->
+        <div data-reveal class="space-y-6">
+          <div>
+            <div id="rsvp-envelope-wrap" class="rsvp-collapse">
+              <div>
+                <div class="rsvp-envelope-scene flex flex-col items-center justify-center rounded-3xl border border-gold/30 bg-emerald-deep/75 px-6 pt-8 pb-6 text-center shadow-xl">
+                  <p class="text-xs leading-relaxed text-cream/85 sm:text-sm">
+                    Ketuk amplop di bawah untuk mengisi konfirmasi kehadiran dan
+                    mengirimkan doa restu.
+                  </p>
+
+                  <button
+                    id="rsvp-envelope-btn"
+                    type="button"
+                    aria-expanded="false"
+                    class="rsvp-envelope-btn group relative mt-8 w-full max-w-[270px] cursor-pointer focus:outline-none"
+                  >
+                    <div class="relative aspect-[16/10] w-full rounded-2xl border border-[#d9ccb2] bg-[#efe4ce] shadow-2xl transition-transform duration-300 group-hover:-translate-y-1">
+                      <!-- Inner cream letter card peeking upward out of pocket on open -->
+                      <div class="rsvp-letter-peek absolute inset-x-3 top-2 bottom-3 z-10 flex flex-col items-center justify-center rounded-xl border border-[#e3d6bc] bg-[#fffcf5] px-4 text-center shadow-sm">
+                        <span class="font-hand text-base text-gold-dark">
+                          RSVP
+                        </span>
+                        <span class="mt-0.5 font-serif text-xs font-semibold text-emerald-deep">
+                          Istiwa &amp; Hanggar
+                        </span>
+                      </div>
+
+                      <!-- Front pocket folds sitting over the letter -->
+                      <div class="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-2xl">
+                        <svg
+                          viewBox="0 0 320 200"
+                          class="h-full w-full"
+                          preserveAspectRatio="none"
+                        >
+                          <polygon points="0,0 135,105 0,200" fill="#f4ebda" />
+                          <polygon
+                            points="320,0 185,105 320,200"
+                            fill="#f4ebda"
+                          />
+                          <polygon
+                            points="0,200 160,92 320,200"
+                            fill="#faf4e6"
+                          />
+                          <line
+                            x1="0"
+                            y1="200"
+                            x2="160"
+                            y2="92"
+                            stroke="#dcccb0"
+                            stroke-width="1.2"
+                          />
+                          <line
+                            x1="320"
+                            y1="200"
+                            x2="160"
+                            y2="92"
+                            stroke="#dcccb0"
+                            stroke-width="1.2"
+                          />
+                        </svg>
+                      </div>
+
+                      <!-- Animated 3D top envelope flap (free to swing upward cleanly) -->
+                      <div class="rsvp-envelope-flap pointer-events-none absolute inset-x-0 top-0 z-30 h-[58%]">
+                        <svg
+                          viewBox="0 0 320 120"
+                          class="h-full w-full drop-shadow-sm"
+                          preserveAspectRatio="none"
+                        >
+                          <path
+                            d="M2,0 L318,0 L160,114 Z"
+                            fill="#fcf8ee"
+                            stroke="#dcccb0"
+                            stroke-width="1.3"
+                          />
+                        </svg>
+                      </div>
+
+                      <!-- Golden Wax Seal -->
+                      <span class="rsvp-wax-seal pointer-events-none absolute top-[55%] left-1/2 z-40 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#f3dfad] bg-gradient-to-br from-[#e2b45a] to-[#9b6616] font-serif text-xs font-bold text-cream shadow-lg transition-all duration-300">
+                        I&amp;H
+                      </span>
+                    </div>
+
+                    <span class="mt-4 inline-block text-xs font-semibold tracking-[0.2em] text-gold uppercase">
+                      Ketuk untuk Membuka
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="rsvp-form-card" class="rsvp-expand">
+              <div>
+                <div class="paper-note rounded-3xl p-6">
+                  <h3 class="font-serif text-2xl font-bold text-emerald-deep">
+                    Kirim Konfirmasi
+                  </h3>
+                  <form id="rsvp-form" class="mt-4 space-y-3.5">
+                    <input type="hidden" name="guest_slug" value={guestSlug} />
+                    <div class="hidden" aria-hidden="true">
+                      <input
+                        type="text"
+                        name="website"
+                        tabindex="-1"
+                        autocomplete="off"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        for="guest_name"
+                        class="block text-xs font-semibold text-emerald-deep sm:text-sm"
+                      >
+                        Nama Lengkap
+                      </label>
+                      <input
+                        id="guest_name"
+                        name="guest_name"
+                        type="text"
+                        required
+                        maxlength="80"
+                        value={guestName}
+                        placeholder="Tulis nama Anda"
+                        class="mt-1 w-full rounded-xl border border-emerald-deep/20 bg-white px-3.5 py-2.5 text-sm text-emerald-deep outline-none transition focus:border-emerald-deep focus:ring-2 focus:ring-emerald-deep/20"
+                      />
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                      <div>
+                        <label
+                          for="attendance"
+                          class="block text-xs font-semibold text-emerald-deep sm:text-sm"
+                        >
+                          Kehadiran
+                        </label>
+                        <select
+                          id="attendance"
+                          name="attendance"
+                          required
+                          class="mt-1 w-full rounded-xl border border-emerald-deep/20 bg-white px-2.5 py-2.5 text-sm text-emerald-deep outline-none transition focus:border-emerald-deep focus:ring-2 focus:ring-emerald-deep/20"
+                        >
+                          <option value="hadir">InsyaAllah Hadir</option>
+                          <option value="ragu">Masih Ragu</option>
+                          <option value="tidak">Berhalangan</option>
+                        </select>
+                      </div>
+
+                      <div id="guest-count-wrap">
+                        <label
+                          for="guest_count"
+                          class="block text-xs font-semibold text-emerald-deep sm:text-sm"
+                        >
+                          Jumlah Tamu
+                        </label>
+                        <input
+                          id="guest_count"
+                          name="guest_count"
+                          type="number"
+                          min="1"
+                          max="10"
+                          value="1"
+                          class="mt-1 w-full rounded-xl border border-emerald-deep/20 bg-white px-3 py-2.5 text-sm text-emerald-deep outline-none transition focus:border-emerald-deep focus:ring-2 focus:ring-emerald-deep/20"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        for="message"
+                        class="block text-xs font-semibold text-emerald-deep sm:text-sm"
+                      >
+                        Ucapan &amp; Doa
+                      </label>
+                      <textarea
+                        id="message"
+                        name="message"
+                        rows="3"
+                        maxlength="500"
+                        placeholder="Tuliskan doa dan ucapan hangat untuk Istiwa & Hanggar..."
+                        class="mt-1 w-full rounded-xl border border-emerald-deep/20 bg-white px-3.5 py-2.5 text-sm text-emerald-deep outline-none transition focus:border-emerald-deep focus:ring-2 focus:ring-emerald-deep/20"
+                      ></textarea>
+                    </div>
+
+                    <p
+                      id="rsvp-feedback"
+                      class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium sm:text-sm"
+                    ></p>
+
+                    <button
+                      id="rsvp-submit"
+                      type="submit"
+                      class="w-full cursor-pointer rounded-xl bg-emerald-deep px-5 py-3 text-sm font-semibold text-cream shadow-md transition hover:bg-emerald-mid disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      Kirim RSVP &amp; Ucapan
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Wishes Feed -->
+          <div class="rounded-3xl border border-gold/25 bg-emerald-deep/75 p-5 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gold/20 pb-3.5">
+              <h3 class="font-serif text-xl font-semibold text-gold">
+                Doa &amp; Ucapan
+              </h3>
+              <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                <span class="rounded-full bg-mint/15 px-2.5 py-0.5 text-mint">
+                  Hadir: <strong id="stat-hadir">0</strong>
+                </span>
+                <span class="rounded-full bg-gold/20 px-2.5 py-0.5 text-gold">
+                  Tamu: <strong id="stat-guests">0</strong>
+                </span>
+                <span class="rounded-full bg-white/10 px-2.5 py-0.5 text-cream/85">
+                  Ucapan: <strong id="stat-total">0</strong>
+                </span>
+              </div>
+            </div>
+
+            <div
+              id="wishes-list"
+              class="mt-4 max-h-[360px] space-y-2.5 overflow-y-auto pr-1"
+            >
+              <p class="py-6 text-center text-xs text-cream/65">
+                Memuat daftar ucapan...
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BABAK 6: PENUTUP — GOSOK OVAL HATI BAHAGIA + QS AR-RUM 21 -->
+      <section class="relative px-5 pt-10 pb-16 text-center sm:px-7">
+        <div data-reveal class="mb-3">
+          <p class="font-hand text-2xl text-gold">
+            Gosok bingkai emas di bawah
+          </p>
+        </div>
+
+        <div data-reveal class="relative mx-auto w-full select-none">
+          <img
+            src="/images/hati-bahagia.webp"
+            alt="Hanggar & Istiwa — Hati Bahagia"
+            loading="lazy"
+            draggable="false"
+            class="block w-full drop-shadow-[0_18px_36px_rgba(0,0,0,0.45)]"
+          />
+          <canvas
+            id="scratch-canvas"
+            aria-label="Gosok bingkai emas untuk membuka potret Hanggar & Istiwa"
+            class="scratch-canvas absolute rounded-full"
+            style="left: 35.4%; top: 15.6%; width: 28.4%; height: 68.6%;"
+          ></canvas>
+        </div>
+
+        <div class="mt-3.5 flex items-center justify-center gap-3">
+          <button
+            id="scratch-reveal-btn"
+            type="button"
+            class="cursor-pointer rounded-full border border-gold/45 bg-emerald-deep/80 px-4 py-1.5 text-xs font-semibold text-cream transition hover:bg-emerald-mid"
+          >
+            Buka Langsung
+          </button>
+          <button
+            id="scratch-reset-btn"
+            type="button"
+            class="hidden cursor-pointer rounded-full border border-gold/30 px-4 py-1.5 text-xs font-medium text-gold transition hover:bg-gold/10"
+          >
+            Ulangi Gosok
+          </button>
+        </div>
+
+        <div data-reveal class="mt-8">
+          <img
+            src="/images/qs-arrum-21.webp"
+            alt="QS. Ar-Rum ayat 21"
+            loading="lazy"
+            class="mx-auto w-full drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)]"
+          />
+        </div>
+
+        <p data-reveal class="mt-7 font-hand text-xl text-gold">
+          minta doanya diberi lancar yaa, semoga bahagia selalu
+        </p>
+
+        <footer class="mt-10 border-t border-gold/15 pt-5 text-[11px] text-cream/60">
+          <p>
+            Istiwa Ahlul Kafi &amp; Hanggar Cahyo Nugroho &middot; 1 Januari
+            2027
+          </p>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <!-- FLOATING AUDIO PLAYER -->
+  <audio id="bgm-audio" src={WEDDING.media.bgmUrl} loop preload="none"></audio>
+  <button
+    id="music-toggle"
+    type="button"
+    aria-label="Putar atau jeda musik latar"
+    class="fixed right-4 bottom-4 z-40 hidden cursor-pointer items-center gap-2 rounded-full border border-gold/50 bg-emerald-deep/90 px-3.5 py-2 text-xs font-semibold text-cream shadow-xl backdrop-blur-md transition hover:bg-emerald-mid"
+  >
+    <span
+      id="music-dot"
+      class="inline-flex h-4 w-4 items-center justify-center rounded-full border border-gold text-[9px] text-gold"
+    >
+      &#9835;
+    </span>
+    <span id="music-label">Musik</span>
+  </button>
+</BaseLayout>
+
+<script>
+  // Split-text preparation (word-level calligraphy stagger inspired by Viding #193)
+  const splitEls = document.querySelectorAll<HTMLElement>("[data-split-text]");
+  splitEls.forEach((el) => {
+    const text = (el.textContent || "").trim();
+    if (!text) return;
+    const words = text.split(/\s+/);
+    el.textContent = "";
+    words.forEach((word, i) => {
+      const span = document.createElement("span");
+      span.className = "split-unit";
+      span.style.setProperty("--split-delay", `${i * 75}ms`);
+      span.textContent = word;
+      el.appendChild(span);
+      if (i < words.length - 1) el.appendChild(document.createTextNode(" "));
+    });
+  });
+
+  // Cover unlock + camera dolly-out reveal + music start
+  const cover = document.getElementById("cover-overlay");
+  const openBtn = document.getElementById("open-invitation-btn");
+  const openingDolly = document.getElementById("opening-dolly");
+  const audio = document.getElementById("bgm-audio") as HTMLAudioElement | null;
+  const musicToggle = document.getElementById("music-toggle");
+  const musicDot = document.getElementById("music-dot");
+  const musicLabel = document.getElementById("music-label");
+  let audioAvailable = true;
+
+  function syncMusicUi(playing: boolean) {
+    if (!musicLabel || !musicDot) return;
+    musicLabel.textContent = playing ? "Musik: Nyala" : "Musik: Jeda";
+    musicDot.classList.toggle("animate-spin-slow", playing);
+    musicDot.classList.toggle("opacity-40", !playing);
+  }
+
+  audio?.addEventListener("error", () => {
+    audioAvailable = false;
+    musicToggle?.classList.add("hidden");
+  });
+
+  openBtn?.addEventListener("click", async () => {
+    cover?.classList.add("is-opening", "pointer-events-none");
+    document.body.classList.remove("cover-locked");
+
+    // Trigger #193-style camera dolly-out right as curtains part
+    requestAnimationFrame(() => {
+      openingDolly?.classList.add("is-entered");
+      openingDolly
+        ?.querySelectorAll("[data-split-text]")
+        .forEach((node) => node.classList.add("is-visible"));
+    });
+
+    setTimeout(() => cover?.remove(), 900);
+
+    if (audio && audioAvailable) {
+      try {
+        await audio.play();
+        musicToggle?.classList.remove("hidden");
+        musicToggle?.classList.add("inline-flex");
+        syncMusicUi(true);
+      } catch {
+        if (audioAvailable) {
+          musicToggle?.classList.remove("hidden");
+          musicToggle?.classList.add("inline-flex");
+          syncMusicUi(false);
+        }
+      }
+    }
+  });
+
+  musicToggle?.addEventListener("click", async () => {
+    if (!audio || !audioAvailable) return;
+    if (audio.paused) {
+      try {
+        await audio.play();
+        syncMusicUi(true);
+      } catch {
+        syncMusicUi(false);
+      }
+    } else {
+      audio.pause();
+      syncMusicUi(false);
+    }
+  });
+
+  // Interactive RSVP Envelope (smooth 3D flap + letter peek + grid-row unfold)
+  const rsvpEnvWrap = document.getElementById("rsvp-envelope-wrap");
+  const rsvpEnvBtn = document.getElementById("rsvp-envelope-btn");
+  const rsvpFormCard = document.getElementById("rsvp-form-card");
+  rsvpEnvBtn?.addEventListener("click", () => {
+    if (rsvpEnvBtn.classList.contains("is-opened")) return;
+    rsvpEnvBtn.classList.add("is-opened");
+    rsvpEnvBtn.setAttribute("aria-expanded", "true");
+    setTimeout(() => {
+      rsvpEnvWrap?.classList.add("is-collapsed");
+      rsvpFormCard?.classList.add("is-expanded");
+    }, 460);
+    setTimeout(() => {
+      document.getElementById("guest_name")?.focus({ preventScroll: true });
+    }, 950);
+  });
+
+  // Interactive Scratch-to-Reveal Oval Canvas on Hati Bahagia
+  const scratchCanvas = document.getElementById(
+    "scratch-canvas",
+  ) as HTMLCanvasElement | null;
+  const scratchRevealBtn = document.getElementById("scratch-reveal-btn");
+  const scratchResetBtn = document.getElementById("scratch-reset-btn");
+
+  if (scratchCanvas) {
+    const ctx = scratchCanvas.getContext("2d", { willReadFrequently: true });
+    let drawing = false;
+    let revealed = false;
+    let strokeCount = 0;
+
+    const paintFoil = () => {
+      if (!ctx) return;
+      const w = 360;
+      const h = 480;
+      scratchCanvas.width = w;
+      scratchCanvas.height = h;
+      scratchCanvas.classList.remove("is-revealed");
+      revealed = false;
+      strokeCount = 0;
+      scratchRevealBtn?.classList.remove("hidden");
+      scratchResetBtn?.classList.add("hidden");
+
+      ctx.globalCompositeOperation = "source-over";
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, "#f6edd8");
+      grad.addColorStop(0.5, "#ead9b5");
+      grad.addColorStop(1, "#dfc693");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = "rgba(255,255,255,0.35)";
+      ctx.lineWidth = 1.5;
+      for (let i = -h; i < w + h; i += 24) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i - 90, h);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "#6c4614";
+      ctx.textAlign = "center";
+      ctx.font = 'italic 600 32px "Cormorant Garamond", Georgia, serif';
+      ctx.fillText("Gosok", w / 2, h / 2 - 14);
+      ctx.font = 'italic 500 24px "Cormorant Garamond", Georgia, serif';
+      ctx.fillText("untuk membuka", w / 2, h / 2 + 22);
+    };
+
+    const finishReveal = () => {
+      if (revealed) return;
+      revealed = true;
+      scratchCanvas.classList.add("is-revealed");
+      scratchRevealBtn?.classList.add("hidden");
+      scratchResetBtn?.classList.remove("hidden");
+    };
+
+    const checkProgress = () => {
+      if (!ctx || revealed) return;
+      const data = ctx.getImageData(
+        0,
+        0,
+        scratchCanvas.width,
+        scratchCanvas.height,
+      ).data;
+      let cleared = 0;
+      const step = 16;
+      let total = 0;
+      for (let i = 3; i < data.length; i += step) {
+        total++;
+        if (data[i] < 128) cleared++;
+      }
+      if (total > 0 && cleared / total > 0.42) {
+        finishReveal();
+      }
+    };
+
+    const scratchAt = (e: PointerEvent) => {
+      if (!ctx || revealed) return;
+      const rect = scratchCanvas.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * scratchCanvas.width;
+      const y = ((e.clientY - rect.top) / rect.height) * scratchCanvas.height;
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.beginPath();
+      ctx.arc(x, y, 28, 0, Math.PI * 2);
+      ctx.fill();
+      strokeCount++;
+      if (strokeCount % 8 === 0) checkProgress();
+    };
+
+    scratchCanvas.addEventListener("pointerdown", (e) => {
+      drawing = true;
+      scratchCanvas.setPointerCapture(e.pointerId);
+      scratchAt(e);
+    });
+    scratchCanvas.addEventListener("pointermove", (e) => {
+      if (!drawing) return;
+      scratchAt(e);
+    });
+    const stopDrawing = () => {
+      if (!drawing) return;
+      drawing = false;
+      checkProgress();
+    };
+    scratchCanvas.addEventListener("pointerup", stopDrawing);
+    scratchCanvas.addEventListener("pointercancel", stopDrawing);
+
+    scratchRevealBtn?.addEventListener("click", finishReveal);
+    scratchResetBtn?.addEventListener("click", paintFoil);
+    paintFoil();
+  }
+
+  // Tap-to-reveal story overlays (works across mobile & desktop split-screen column!)
+  const storyCards =
+    document.querySelectorAll<HTMLButtonElement>("[data-story-card]");
+  storyCards.forEach((card) => {
+    card.addEventListener("click", () => {
+      const isOpen = card.classList.toggle("is-open");
+      card.setAttribute("aria-expanded", String(isOpen));
+    });
+  });
+
+  // Subtle calm scroll reveal + split-text trigger
+  const revealEls = document.querySelectorAll(
+    "[data-reveal], [data-split-text]",
+  );
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      }
+    },
+    { threshold: 0.14 },
+  );
+  revealEls.forEach((el) => observer.observe(el));
+
+  // Tabletop choreographed flat-lay animation + tap interaction
+  const tabletopStage = document.getElementById("tabletop-stage");
+  const replayTabletopBtn = document.getElementById("replay-tabletop-btn");
+  if (tabletopStage) {
+    const playTabletop = () => {
+      tabletopStage.classList.remove("is-playing");
+      void tabletopStage.offsetWidth;
+      tabletopStage.classList.add("is-playing");
+    };
+
+    const tableObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            playTabletop();
+            tableObserver.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.25 },
+    );
+    tableObserver.observe(tabletopStage);
+
+    replayTabletopBtn?.addEventListener("click", playTabletop);
+
+    const pieces = tabletopStage.querySelectorAll(".table-piece");
+    pieces.forEach((piece) => {
+      piece.addEventListener("click", () => {
+        const already = piece.classList.contains("is-popped");
+        pieces.forEach((p) => p.classList.remove("is-popped"));
+        if (!already) piece.classList.add("is-popped");
+      });
+    });
+  }
+
+  // Countdown
+  const countdownEl = document.getElementById("countdown");
+  if (countdownEl) {
+    const targetMs = new Date(countdownEl.dataset.target || "").getTime();
+    const setUnit = (k: string, v: number) => {
+      const node = countdownEl.querySelector(`[data-unit="${k}"]`);
+      if (node) node.textContent = String(Math.max(0, v)).padStart(2, "0");
+    };
+    const tick = () => {
+      const diff = Math.max(0, targetMs - Date.now());
+      const days = Math.floor(diff / 86_400_000);
+      const hours = Math.floor((diff % 86_400_000) / 3_600_000);
+      const minutes = Math.floor((diff % 3_600_000) / 60_000);
+      const seconds = Math.floor((diff % 60_000) / 1000);
+      setUnit("days", days);
+      setUnit("hours", hours);
+      setUnit("minutes", minutes);
+      setUnit("seconds", seconds);
+    };
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  // RSVP & Wishes
+  const form = document.getElementById("rsvp-form") as HTMLFormElement | null;
+  const attendanceSelect = document.getElementById(
+    "attendance",
+  ) as HTMLSelectElement | null;
+  const countWrap = document.getElementById("guest-count-wrap");
+  const countInput = document.getElementById(
+    "guest_count",
+  ) as HTMLInputElement | null;
+  const feedbackEl = document.getElementById("rsvp-feedback");
+  const submitBtn = document.getElementById(
+    "rsvp-submit",
+  ) as HTMLButtonElement | null;
+  const wishesList = document.getElementById("wishes-list");
+
+  attendanceSelect?.addEventListener("change", () => {
+    const isAbsent = attendanceSelect.value === "tidak";
+    countWrap?.classList.toggle("opacity-50", isAbsent);
+    if (countInput) countInput.disabled = isAbsent;
+  });
+
+  function escapeHtml(str: string): string {
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function badgeInfo(status: string): { label: string; cls: string } {
+    if (status === "hadir")
+      return { label: "Hadir", cls: "bg-mint/20 text-mint" };
+    if (status === "tidak")
+      return { label: "Berhalangan", cls: "bg-red-400/20 text-red-200" };
+    return { label: "Masih Ragu", cls: "bg-gold/20 text-gold" };
+  }
+
+  function formatDate(iso: string): string {
+    try {
+      return new Intl.DateTimeFormat("id-ID", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(new Date(iso));
+    } catch {
+      return "";
+    }
+  }
+
+  interface RsvpItem {
+    id: number;
+    guest_name: string;
+    attendance: string;
+    guest_count: number;
+    message: string;
+    created_at: string;
+  }
+
+  async function loadWishes() {
+    if (!wishesList) return;
+    try {
+      const res = await fetch("/api/rsvp");
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal memuat ucapan.");
+
+      const s = data.summary || { total: 0, hadir: 0, totalGuests: 0 };
+      const setText = (id: string, val: number) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(val);
+      };
+      setText("stat-hadir", s.hadir);
+      setText("stat-guests", s.totalGuests);
+      setText("stat-total", s.total);
+
+      if (data.dbConfigured === false) {
+        wishesList.innerHTML =
+          '<p class="rounded-2xl border border-dashed border-gold/30 bg-black/20 p-4 text-center text-xs text-cream/75">Database Neon belum tersambung. Isi <code class="text-gold">DATABASE_URL</code> di <code>.env</code> untuk mengaktifkan RSVP &amp; ucapan.</p>';
+        return;
+      }
+
+      const items: RsvpItem[] = data.items || [];
+      if (items.length === 0) {
+        wishesList.innerHTML =
+          '<p class="py-6 text-center text-xs text-cream/65">Belum ada ucapan. Jadilah yang pertama mendoakan kedua mempelai.</p>';
+        return;
+      }
+
+      wishesList.innerHTML = items
+        .map((item) => {
+          const badge = badgeInfo(item.attendance);
+          const countLabel =
+            item.attendance === "hadir" && item.guest_count > 1
+              ? ` &middot; ${item.guest_count} orang`
+              : "";
+          return `
+            <article class="rounded-2xl border border-gold/15 bg-black/20 p-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-sm font-semibold text-cream">${escapeHtml(item.guest_name)}</h4>
+                <span class="rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${badge.cls}">
+                  ${badge.label}${countLabel}
+                </span>
+              </div>
+              ${
+                item.message
+                  ? `<p class="mt-1.5 whitespace-pre-line text-xs leading-relaxed text-cream/85 sm:text-sm">${escapeHtml(item.message)}</p>`
+                  : ""
+              }
+              <p class="mt-1.5 text-[10px] text-cream/50">${formatDate(item.created_at)}</p>
+            </article>
+          `;
+        })
+        .join("");
+    } catch {
+      wishesList.innerHTML =
+        '<p class="py-6 text-center text-xs text-red-200">Gagal memuat daftar ucapan.</p>';
+    }
+  }
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!feedbackEl || !submitBtn) return;
+
+    const fd = new FormData(form);
+    const payload = {
+      guest_slug: String(fd.get("guest_slug") || ""),
+      guest_name: String(fd.get("guest_name") || ""),
+      attendance: String(fd.get("attendance") || "hadir"),
+      guest_count: Number(fd.get("guest_count") || 1),
+      message: String(fd.get("message") || ""),
+      website: String(fd.get("website") || ""),
+    };
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Mengirim...";
+    feedbackEl.classList.add("hidden");
+
+    try {
+      const res = await fetch("/api/rsvp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal mengirim konfirmasi.");
+
+      feedbackEl.textContent =
+        "Terima kasih! Konfirmasi dan doa Anda sudah tersimpan.";
+      feedbackEl.className =
+        "rounded-xl bg-emerald-deep/10 px-3.5 py-2.5 text-xs font-medium text-emerald-deep sm:text-sm";
+      const msgEl = document.getElementById(
+        "message",
+      ) as HTMLTextAreaElement | null;
+      if (msgEl) msgEl.value = "";
+      await loadWishes();
+    } catch (err) {
+      feedbackEl.textContent =
+        err instanceof Error ? err.message : "Terjadi kesalahan.";
+      feedbackEl.className =
+        "rounded-xl bg-red-100 px-3.5 py-2.5 text-xs font-medium text-red-800 sm:text-sm";
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Kirim RSVP & Ucapan";
+    }
+  });
+
+  loadWishes();
+</script>

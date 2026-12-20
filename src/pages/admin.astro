@@ -1,0 +1,521 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { isAdminAuthenticated, isAdminConfigured } from '../lib/auth';
+import { isDbConfigured } from '../lib/db';
+
+const authed = isAdminAuthenticated(Astro.cookies);
+const adminConfigured = isAdminConfigured();
+const dbConfigured = isDbConfigured();
+const siteOrigin = (
+  process.env.PUBLIC_SITE_URL ||
+  import.meta.env.PUBLIC_SITE_URL ||
+  Astro.url.origin
+).replace(/\/$/, '');
+---
+
+<BaseLayout title="Admin Dashboard — Istiwa & Hanggar">
+  <div class="min-h-screen bg-[#072419] px-4 py-10 text-cream sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-6xl">
+      <header class="flex flex-wrap items-center justify-between gap-4 border-b border-gold/20 pb-5">
+        <div>
+          <p class="text-xs font-semibold tracking-[0.2em] text-gold uppercase">
+            Undangan Istiwa &amp; Hanggar
+          </p>
+          <h1 class="mt-1 font-serif text-3xl font-bold text-cream">Dashboard Admin</h1>
+        </div>
+        <div class="flex items-center gap-3">
+          <a
+            href="/"
+            class="rounded-xl border border-gold/30 px-4 py-2 text-xs font-semibold text-cream transition hover:bg-emerald-mid"
+          >
+            Lihat Undangan
+          </a>
+          {authed && (
+            <button
+              id="logout-btn"
+              type="button"
+              class="cursor-pointer rounded-xl bg-red-500/20 px-4 py-2 text-xs font-semibold text-red-200 transition hover:bg-red-500/30"
+            >
+              Keluar
+            </button>
+          )}
+        </div>
+      </header>
+
+      {!adminConfigured && (
+        <div class="mt-6 rounded-2xl border border-amber-400/40 bg-amber-500/10 p-4 text-sm text-amber-100">
+          Environment variable <code class="font-bold">ADMIN_PASSWORD</code> belum diatur. Tambahkan
+          di file <code class="font-bold">.env</code> (lokal) atau Project Settings &gt; Environment
+          Variables di Vercel.
+        </div>
+      )}
+
+      {!dbConfigured && (
+        <div class="mt-4 rounded-2xl border border-amber-400/40 bg-amber-500/10 p-4 text-sm text-amber-100">
+          Environment variable <code class="font-bold">DATABASE_URL</code> Neon belum diatur.
+          Tambahkan connection string Neon agar daftar tamu dan RSVP tersimpan.
+        </div>
+      )}
+
+      {!authed ? (
+        <section class="mx-auto mt-16 max-w-md rounded-3xl border border-gold/25 bg-emerald-deep/90 p-7 shadow-2xl">
+          <h2 class="font-serif text-2xl font-bold text-gold">Masuk Admin</h2>
+          <p class="mt-1 text-sm text-cream/75">
+            Masukkan password admin untuk mengelola daftar tamu dan melihat pelacakan RSVP.
+          </p>
+          <form id="login-form" class="mt-5 space-y-4">
+            <div>
+              <label for="password" class="block text-sm font-medium text-cream">Password</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                required
+                class="mt-1.5 w-full rounded-xl border border-gold/30 bg-black/25 px-4 py-2.5 text-sm text-cream outline-none focus:border-gold"
+              />
+            </div>
+            <p id="login-error" class="hidden text-sm text-red-300"></p>
+            <button
+              type="submit"
+              class="w-full cursor-pointer rounded-xl bg-gold px-4 py-2.5 text-sm font-semibold text-emerald-deep transition hover:brightness-110"
+            >
+              Masuk
+            </button>
+          </form>
+        </section>
+      ) : (
+        <div id="admin-app" data-origin={siteOrigin} class="mt-8 space-y-8">
+          <!-- Stats Cards -->
+          <section class="grid grid-cols-2 gap-4 md:grid-cols-5">
+            {[
+              { id: 'sum-invited', label: 'Tamu Terdaftar', accent: 'text-cream' },
+              { id: 'sum-filled', label: 'Sudah Isi RSVP', accent: 'text-mint' },
+              { id: 'sum-pending', label: 'Belum Isi', accent: 'text-amber-300' },
+              { id: 'sum-hadir-people', label: 'Total Hadir (Org)', accent: 'text-gold' },
+              { id: 'sum-total-rsvps', label: 'Total Ucapan', accent: 'text-cream' },
+            ].map((card) => (
+              <div class="rounded-2xl border border-gold/20 bg-emerald-deep/80 p-4 shadow-md">
+                <p class="text-xs text-cream/70">{card.label}</p>
+                <p id={card.id} class={`mt-1 font-serif text-3xl font-bold ${card.accent}`}>
+                  0
+                </p>
+              </div>
+            ))}
+          </section>
+
+          <!-- Add Guests Form -->
+          <section class="rounded-3xl border border-gold/25 bg-emerald-deep/80 p-6 shadow-xl">
+            <h2 class="font-serif text-2xl font-semibold text-gold">Tambah Daftar Tamu</h2>
+            <p class="mt-1 text-xs text-cream/70">
+              Bisa tambah satu nama atau banyak sekaligus (satu nama per baris). Setiap tamu otomatis
+              mendapat link personal <code class="text-gold">/u/slug-tamu</code> untuk melacak
+              status RSVP.
+            </p>
+            <form id="add-guest-form" class="mt-4 grid gap-4 md:grid-cols-12">
+              <div class="md:col-span-7">
+                <label for="guest-names" class="block text-xs font-semibold text-cream/85">
+                  Nama Tamu (1 nama per baris)
+                </label>
+                <textarea
+                  id="guest-names"
+                  rows="3"
+                  required
+                  placeholder={"Budi Santoso & Keluarga\nSiti Rahma\nPak Ahmad"}
+                  class="mt-1.5 w-full rounded-xl border border-gold/25 bg-black/25 px-3.5 py-2.5 text-sm text-cream outline-none focus:border-gold"
+                ></textarea>
+              </div>
+              <div class="flex flex-col justify-between gap-3 md:col-span-5">
+                <div>
+                  <label for="guest-group" class="block text-xs font-semibold text-cream/85">
+                    Label Grup (opsional)
+                  </label>
+                  <input
+                    id="guest-group"
+                    type="text"
+                    maxlength="60"
+                    placeholder="Contoh: Keluarga Brebes / FIM / Kampus"
+                    class="mt-1.5 w-full rounded-xl border border-gold/25 bg-black/25 px-3.5 py-2.5 text-sm text-cream outline-none focus:border-gold"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  class="w-full cursor-pointer rounded-xl bg-gold px-4 py-2.5 text-sm font-semibold text-emerald-deep transition hover:brightness-110"
+                >
+                  Simpan &amp; Buat Link Tamu
+                </button>
+              </div>
+            </form>
+            <p id="add-guest-msg" class="mt-3 hidden text-xs font-medium text-mint"></p>
+          </section>
+
+          <!-- Guest Tracking Table -->
+          <section class="rounded-3xl border border-gold/25 bg-emerald-deep/80 p-6 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h2 class="font-serif text-2xl font-semibold text-gold">Pelacakan Tamu</h2>
+              <div class="flex flex-wrap items-center gap-2">
+                <input
+                  id="guest-search"
+                  type="search"
+                  placeholder="Cari nama atau grup..."
+                  class="rounded-xl border border-gold/25 bg-black/25 px-3 py-1.5 text-xs text-cream outline-none focus:border-gold"
+                />
+                <select
+                  id="guest-filter"
+                  class="rounded-xl border border-gold/25 bg-black/25 px-3 py-1.5 text-xs text-cream outline-none focus:border-gold"
+                >
+                  <option value="all">Semua</option>
+                  <option value="filled">Sudah Isi RSVP</option>
+                  <option value="pending">Belum Isi</option>
+                </select>
+                <button
+                  id="export-csv-btn"
+                  type="button"
+                  class="cursor-pointer rounded-xl border border-gold/40 px-3 py-1.5 text-xs font-semibold text-gold transition hover:bg-gold/10"
+                >
+                  Export CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-4 overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="border-b border-gold/20 text-xs text-cream/65 uppercase">
+                  <tr>
+                    <th class="py-2.5 pr-4">Nama</th>
+                    <th class="py-2.5 pr-4">Grup</th>
+                    <th class="py-2.5 pr-4">Status RSVP</th>
+                    <th class="py-2.5 pr-4">Link Personal</th>
+                    <th class="py-2.5 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="guests-tbody" class="divide-y divide-gold/10 text-xs sm:text-sm">
+                  <tr>
+                    <td colspan="5" class="py-8 text-center text-cream/60">Memuat data...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- All RSVPs / Wishes Moderation -->
+          <section class="rounded-3xl border border-gold/25 bg-emerald-deep/80 p-6 shadow-xl">
+            <h2 class="font-serif text-2xl font-semibold text-gold">Semua RSVP &amp; Ucapan Masuk</h2>
+            <div class="mt-4 overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="border-b border-gold/20 text-xs text-cream/65 uppercase">
+                  <tr>
+                    <th class="py-2.5 pr-4">Nama</th>
+                    <th class="py-2.5 pr-4">Kehadiran</th>
+                    <th class="py-2.5 pr-4">Jml</th>
+                    <th class="py-2.5 pr-4">Ucapan</th>
+                    <th class="py-2.5 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="rsvps-tbody" class="divide-y divide-gold/10 text-xs sm:text-sm">
+                  <tr>
+                    <td colspan="5" class="py-8 text-center text-cream/60">Memuat data...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      )}
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const loginForm = document.getElementById('login-form') as HTMLFormElement | null;
+  const loginError = document.getElementById('login-error');
+
+  loginForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(loginForm);
+    const password = String(fd.get('password') || '');
+    loginError?.classList.add('hidden');
+    const res = await fetch('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      if (loginError) {
+        loginError.textContent = data.error || 'Gagal login.';
+        loginError.classList.remove('hidden');
+      }
+      return;
+    }
+    window.location.reload();
+  });
+
+  document.getElementById('logout-btn')?.addEventListener('click', async () => {
+    await fetch('/api/admin/login', { method: 'DELETE' });
+    window.location.reload();
+  });
+
+  const adminApp = document.getElementById('admin-app');
+  if (adminApp) {
+    const origin = adminApp.dataset.origin || window.location.origin;
+
+    interface GuestRow {
+      id: number;
+      slug: string;
+      name: string;
+      group_label: string;
+      rsvp_attendance: string | null;
+      rsvp_guest_count: number | null;
+      rsvp_message: string | null;
+      rsvp_at: string | null;
+    }
+
+    interface RsvpRow {
+      id: number;
+      guest_slug: string | null;
+      guest_name: string;
+      attendance: string;
+      guest_count: number;
+      message: string;
+      created_at: string;
+    }
+
+    let allGuests: GuestRow[] = [];
+    let allRsvps: RsvpRow[] = [];
+
+    const escapeHtml = (s: string) =>
+      s
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+    function waText(name: string, url: string) {
+      return [
+        `Assalamu'alaikum warahmatullahi wabarakatuh.`,
+        ``,
+        `Yth. *${name}*,`,
+        ``,
+        `Dengan memohon rahmat dan ridha Allah Ta'ala, kami mengundang Saudara/i dan Sahabat untuk menghadiri Akad Nikah kami:`,
+        ``,
+        `*Istiwa Ahlul Kafi, S.Tr.Gz.* & *Hanggar Cahyo Nugroho, S.Pd.*`,
+        `Hari/Tanggal: Jum'at, 1 Januari 2027 (23 Rajab 1448H)`,
+        `Waktu: 08.00 WIB — selesai`,
+        `Tempat: Rumah Keluarga Bapak Abdul Kafi, Dukuh Manggis, Desa Kaliloka, Kec. Sirampog, Kab. Brebes`,
+        ``,
+        `Undangan digital & konfirmasi kehadiran:`,
+        url,
+        ``,
+        `Merupakan suatu kebahagiaan bagi kami apabila Saudara/i berkenan hadir dan memberikan doa restu.`,
+        ``,
+        `Wassalamu'alaikum warahmatullahi wabarakatuh.`,
+      ].join('\n');
+    }
+
+    function renderGuests() {
+      const tbody = document.getElementById('guests-tbody');
+      if (!tbody) return;
+      const q = ((document.getElementById('guest-search') as HTMLInputElement)?.value || '')
+        .trim()
+        .toLowerCase();
+      const filter = (document.getElementById('guest-filter') as HTMLSelectElement)?.value || 'all';
+
+      const filtered = allGuests.filter((g) => {
+        const filled = Boolean(g.rsvp_attendance);
+        if (filter === 'filled' && !filled) return false;
+        if (filter === 'pending' && filled) return false;
+        if (q && !`${g.name} ${g.group_label} ${g.slug}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML =
+          '<tr><td colspan="5" class="py-8 text-center text-cream/60">Belum ada tamu yang cocok.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map((g) => {
+          const inviteUrl = `${origin}/u/${g.slug}`;
+          const statusHtml = g.rsvp_attendance
+            ? `<span class="rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                g.rsvp_attendance === 'hadir'
+                  ? 'bg-mint/20 text-mint'
+                  : g.rsvp_attendance === 'tidak'
+                    ? 'bg-red-400/20 text-red-200'
+                    : 'bg-gold/20 text-gold'
+              }">Sudah isi: ${g.rsvp_attendance}${
+                g.rsvp_attendance === 'hadir' ? ` (${g.rsvp_guest_count ?? 1} org)` : ''
+              }</span>`
+            : '<span class="rounded-full bg-white/10 px-2.5 py-0.5 text-xs text-cream/70">Belum isi</span>';
+
+          return `
+            <tr>
+              <td class="py-3 pr-4 font-semibold text-cream">${escapeHtml(g.name)}</td>
+              <td class="py-3 pr-4 text-cream/75">${escapeHtml(g.group_label || '-')}</td>
+              <td class="py-3 pr-4">${statusHtml}</td>
+              <td class="py-3 pr-4">
+                <a href="/u/${escapeHtml(g.slug)}" target="_blank" class="text-gold underline decoration-gold/40 underline-offset-2">/u/${escapeHtml(g.slug)}</a>
+              </td>
+              <td class="py-3 text-right">
+                <div class="inline-flex flex-wrap justify-end gap-1.5">
+                  <button data-copy-url="${escapeHtml(inviteUrl)}" class="cursor-pointer rounded-lg border border-gold/30 px-2.5 py-1 text-xs text-cream hover:bg-gold/15">Copy Link</button>
+                  <button data-copy-wa="${escapeHtml(g.name)}" data-wa-url="${escapeHtml(inviteUrl)}" class="cursor-pointer rounded-lg bg-mint/20 px-2.5 py-1 text-xs font-medium text-mint hover:bg-mint/30">Copy WA</button>
+                  <button data-del-guest="${g.id}" class="cursor-pointer rounded-lg bg-red-500/20 px-2.5 py-1 text-xs text-red-200 hover:bg-red-500/35">Hapus</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function renderRsvps() {
+      const tbody = document.getElementById('rsvps-tbody');
+      if (!tbody) return;
+      if (allRsvps.length === 0) {
+        tbody.innerHTML =
+          '<tr><td colspan="5" class="py-8 text-center text-cream/60">Belum ada RSVP masuk.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = allRsvps
+        .map(
+          (r) => `
+          <tr>
+            <td class="py-3 pr-4 font-semibold text-cream">
+              ${escapeHtml(r.guest_name)}
+              ${r.guest_slug ? `<span class="block text-[11px] font-normal text-gold/80">/u/${escapeHtml(r.guest_slug)}</span>` : ''}
+            </td>
+            <td class="py-3 pr-4">${escapeHtml(r.attendance)}</td>
+            <td class="py-3 pr-4">${r.guest_count}</td>
+            <td class="max-w-md py-3 pr-4 text-cream/85">${escapeHtml(r.message || '-')}</td>
+            <td class="py-3 text-right">
+              <button data-del-rsvp="${r.id}" class="cursor-pointer rounded-lg bg-red-500/20 px-2.5 py-1 text-xs text-red-200 hover:bg-red-500/35">Hapus</button>
+            </td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    function updateSummary() {
+      const invited = allGuests.length;
+      const filled = allGuests.filter((g) => Boolean(g.rsvp_attendance)).length;
+      const pending = invited - filled;
+      const hadirPeople = allRsvps
+        .filter((r) => r.attendance === 'hadir')
+        .reduce((acc, r) => acc + (Number(r.guest_count) || 0), 0);
+
+      const set = (id: string, v: number) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(v);
+      };
+      set('sum-invited', invited);
+      set('sum-filled', filled);
+      set('sum-pending', pending);
+      set('sum-hadir-people', hadirPeople);
+      set('sum-total-rsvps', allRsvps.length);
+    }
+
+    async function loadData() {
+      const res = await fetch('/api/admin/guests');
+      if (res.status === 401) {
+        window.location.reload();
+        return;
+      }
+      const data = await res.json();
+      allGuests = data.guests || [];
+      allRsvps = data.rsvps || [];
+      updateSummary();
+      renderGuests();
+      renderRsvps();
+    }
+
+    document.getElementById('add-guest-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const namesEl = document.getElementById('guest-names') as HTMLTextAreaElement;
+      const groupEl = document.getElementById('guest-group') as HTMLInputElement;
+      const msgEl = document.getElementById('add-guest-msg');
+
+      const res = await fetch('/api/admin/guests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ names: namesEl.value, group_label: groupEl.value }),
+      });
+      const data = await res.json();
+      if (msgEl) {
+        msgEl.classList.remove('hidden');
+        if (res.ok) {
+          msgEl.textContent = `Berhasil menambahkan ${(data.created || []).length} tamu.`;
+          msgEl.className = 'mt-3 text-xs font-medium text-mint';
+          namesEl.value = '';
+          await loadData();
+        } else {
+          msgEl.textContent = data.error || 'Gagal menambahkan tamu.';
+          msgEl.className = 'mt-3 text-xs font-medium text-red-300';
+        }
+      }
+    });
+
+    document.getElementById('guest-search')?.addEventListener('input', renderGuests);
+    document.getElementById('guest-filter')?.addEventListener('change', renderGuests);
+
+    adminApp.addEventListener('click', async (e) => {
+      const target = e.target as HTMLElement;
+      const copyUrl = target.getAttribute('data-copy-url');
+      if (copyUrl) {
+        await navigator.clipboard.writeText(copyUrl);
+        target.textContent = 'Tersalin';
+        setTimeout(() => (target.textContent = 'Copy Link'), 1500);
+        return;
+      }
+
+      const copyWaName = target.getAttribute('data-copy-wa');
+      const waUrl = target.getAttribute('data-wa-url');
+      if (copyWaName && waUrl) {
+        await navigator.clipboard.writeText(waText(copyWaName, waUrl));
+        target.textContent = 'WA Tersalin';
+        setTimeout(() => (target.textContent = 'Copy WA'), 1500);
+        return;
+      }
+
+      const delGuestId = target.getAttribute('data-del-guest');
+      if (delGuestId && confirm('Hapus tamu ini dari daftar?')) {
+        await fetch(`/api/admin/guests?id=${delGuestId}`, { method: 'DELETE' });
+        await loadData();
+        return;
+      }
+
+      const delRsvpId = target.getAttribute('data-del-rsvp');
+      if (delRsvpId && confirm('Hapus RSVP/ucapan ini?')) {
+        await fetch(`/api/admin/rsvp?id=${delRsvpId}`, { method: 'DELETE' });
+        await loadData();
+      }
+    });
+
+    document.getElementById('export-csv-btn')?.addEventListener('click', () => {
+      const header = ['Nama', 'Grup', 'Slug', 'Status RSVP', 'Jumlah Tamu', 'Ucapan'];
+      const rows = allGuests.map((g) => [
+        g.name,
+        g.group_label,
+        g.slug,
+        g.rsvp_attendance || 'belum',
+        g.rsvp_guest_count ?? '',
+        (g.rsvp_message || '').replace(/\r?\n/g, ' '),
+      ]);
+      const csv = [header, ...rows]
+        .map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'pelacakan-tamu-istiwa-hanggar.csv';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    loadData();
+  }
+</script>
