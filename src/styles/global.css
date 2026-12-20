@@ -78,19 +78,77 @@
   transform: scale(0.95) translateY(-10px);
 }
 
-/* Opening Camera Dolly-Out reveal (inspired by Viding #193) */
-.dolly-stage {
-  transform: scale(1.2);
+/* 3-Stage Cinematic Opening Camera Pan + Dolly-Out (inspired by sample.mp4) */
+@keyframes openingDoilyPanDolly {
+  0% {
+    opacity: 0.25;
+    transform: scale(1.78) translate(-7%, 5%);
+  }
+  38% {
+    opacity: 0.92;
+    transform: scale(1.34) translate(4%, -1%);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translate(0, 0);
+  }
+}
+
+@keyframes openingFlowerSettle {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scale(1.36) translateY(28px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1) translateY(0);
+  }
+}
+
+@keyframes openingTitleArrive {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.opening-doily-layer {
   opacity: 0.25;
-  transition:
-    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.9s ease;
+  transform: scale(1.78) translate(-7%, 5%);
   will-change: transform, opacity;
 }
 
-.dolly-stage.is-entered {
-  transform: scale(1);
-  opacity: 1;
+.opening-flower-layer {
+  opacity: 0;
+  transform: translateX(-50%) scale(1.36) translateY(28px);
+  will-change: transform, opacity;
+}
+
+.opening-title-layer {
+  opacity: 0;
+  transform: translateY(-14px) scale(0.96);
+  will-change: transform, opacity;
+}
+
+.dolly-stage.is-entered .opening-doily-layer {
+  animation: openingDoilyPanDolly 2.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dolly-stage.is-entered .opening-flower-layer {
+  animation: openingFlowerSettle 1.55s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards;
+}
+
+.dolly-stage.is-entered .opening-title-layer {
+  animation: openingTitleArrive 0.95s cubic-bezier(0.22, 1, 0.36, 1) 1.25s forwards;
+}
+
+/* Scroll-driven 2.5D parallax layers (inspired by sample-2.mp4) */
+[data-parallax] {
+  will-change: transform;
 }
 
 /* Staggered word/character calligraphy reveal (inspired by Viding #193) */
@@ -364,10 +422,15 @@
   .animate-spin-slow {
     animation: none;
   }
-  .dolly-stage {
-    transform: none;
-    opacity: 1;
-    transition: none;
+  .opening-doily-layer,
+  .opening-flower-layer,
+  .opening-title-layer {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .opening-flower-layer {
+    transform: translateX(-50%) !important;
   }
   .split-unit {
     opacity: 1;

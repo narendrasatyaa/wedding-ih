@@ -155,13 +155,39 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       }
     }
 
+    if (verifiedSlug) {
+      const existing = await sql`
+        SELECT id
+        FROM rsvps
+        WHERE guest_slug = ${verifiedSlug}
+        ORDER BY created_at DESC
+        LIMIT 1
+      `;
+      if (existing.length > 0) {
+        const [updated] = await sql`
+          UPDATE rsvps
+          SET guest_name = ${guestName},
+              attendance = ${attendance},
+              guest_count = ${guestCount},
+              message = ${message},
+              created_at = NOW()
+          WHERE id = ${existing[0].id}
+          RETURNING id, guest_slug, guest_name, attendance, guest_count, message, created_at
+        `;
+        return new Response(JSON.stringify({ ok: true, updated: true, item: updated }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+    }
+
     const [inserted] = await sql`
       INSERT INTO rsvps (guest_slug, guest_name, attendance, guest_count, message)
       VALUES (${verifiedSlug}, ${guestName}, ${attendance}, ${guestCount}, ${message})
       RETURNING id, guest_slug, guest_name, attendance, guest_count, message, created_at
     `;
 
-    return new Response(JSON.stringify({ ok: true, item: inserted }), {
+    return new Response(JSON.stringify({ ok: true, updated: false, item: inserted }), {
       status: 201,
       headers: { 'Content-Type': 'application/json' },
     });

@@ -5,6 +5,7 @@ import { ensureSchema, getSql, isDbConfigured } from '../../lib/db';
 const slug = (Astro.params.slug || '').trim();
 let guestName = '';
 let matchedSlug = '';
+let existingRsvp: { attendance: string; guest_count: number; message: string } | null = null;
 
 if (slug && isDbConfigured()) {
   try {
@@ -14,6 +15,20 @@ if (slug && isDbConfigured()) {
     if (rows.length > 0) {
       guestName = String(rows[0].name);
       matchedSlug = String(rows[0].slug);
+      const rsvpRows = await sql`
+        SELECT attendance, guest_count, message
+        FROM rsvps
+        WHERE guest_slug = ${matchedSlug}
+        ORDER BY created_at DESC
+        LIMIT 1
+      `;
+      if (rsvpRows.length > 0) {
+        existingRsvp = {
+          attendance: String(rsvpRows[0].attendance),
+          guest_count: Number(rsvpRows[0].guest_count ?? 1),
+          message: String(rsvpRows[0].message ?? ''),
+        };
+      }
     }
   } catch (err) {
     console.error('Lookup guest slug failed:', err);
@@ -30,4 +45,4 @@ if (!guestName && slug) {
 }
 ---
 
-<InvitationPage guestName={guestName} guestSlug={matchedSlug} />
+<InvitationPage guestName={guestName} guestSlug={matchedSlug} existingRsvp={existingRsvp} />

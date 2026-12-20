@@ -6,3 +6,7 @@ dist/
 .env.local
 .DS_Store
 ELEMENTS/
+sample.mp4
+sample-2.mp4
+public/images/sample.mp4
+public/images/Screen Recording*.mov

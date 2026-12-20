@@ -2,13 +2,33 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { WEDDING } from "../config/wedding";
 
+interface ExistingRsvp {
+  attendance: string;
+  guest_count: number;
+  message: string;
+}
+
 interface Props {
   guestName?: string;
   guestSlug?: string;
+  existingRsvp?: ExistingRsvp | null;
 }
 
-const { guestName = "", guestSlug = "" } = Astro.props;
+const { guestName = "", guestSlug = "", existingRsvp = null } = Astro.props;
 const displayGuest = guestName.trim() || "Keluarga & Kerabat Terkasih";
+const initialAttendance = existingRsvp?.attendance || "hadir";
+const initialGuestCount =
+  existingRsvp && existingRsvp.attendance !== "tidak"
+    ? Math.max(1, Math.min(10, existingRsvp.guest_count || 1))
+    : 1;
+const initialMessage = existingRsvp?.message || "";
+const existingStatusLabel = existingRsvp
+  ? existingRsvp.attendance === "hadir"
+    ? `Hadir (${existingRsvp.guest_count || 1} org)`
+    : existingRsvp.attendance === "tidak"
+      ? "Berhalangan"
+      : "Masih Ragu"
+  : "";
 
 function extractIframeSrc(input: string): string {
   const trimmed = input.trim();
@@ -184,62 +204,67 @@ const resolvedMapsEmbedUrl = extractIframeSrc(WEDDING.media.mapsEmbedUrl);
       id="invitation-content"
       class="bg-linen relative w-full overflow-x-clip lg:ml-auto lg:w-[460px] xl:w-[490px] lg:shadow-[-20px_0_60px_rgba(0,0,0,0.45)]"
     >
-      <!-- BABAK 1: PEMBUKA — DOLLY-OUT REVEAL + DOILY MUKADIMAH + BUNGA -->
-      <section class="relative px-5 pt-12 pb-10 text-center sm:px-7 sm:pt-14">
+      <!-- BABAK 1: PEMBUKA — 3-STAGE CAMERA PAN + DOLLY-OUT + DOILY MUKADIMAH + BUNGA -->
+      <section class="relative overflow-hidden px-5 pt-12 pb-10 text-center sm:px-7 sm:pt-14">
         <div
           id="opening-dolly"
           class="dolly-stage mx-auto flex flex-col items-center"
         >
-          <img
-            src="/images/letter-ih.webp"
-            alt="The Wedding of Istiwa & Hanggar"
-            class="w-52 drop-shadow-[0_10px_24px_rgba(0,0,0,0.45)] sm:w-60"
-          />
-          <p
-            data-split-text
-            class="mt-3 font-serif text-xs font-semibold tracking-[0.24em] text-gold uppercase"
-          >
-            Hari Raya Istimewa
-          </p>
-          <p class="mt-1 text-xs text-cream/85">
-            {WEDDING.event.dayLabel} &middot; {WEDDING.event.hijriLabel}
-          </p>
+          <div class="opening-title-layer flex flex-col items-center">
+            <img
+              src="/images/letter-ih.webp"
+              alt="The Wedding of Istiwa & Hanggar"
+              class="w-52 drop-shadow-[0_10px_24px_rgba(0,0,0,0.45)] sm:w-60"
+            />
+            <p
+              data-split-text
+              class="mt-3 font-serif text-xs font-semibold tracking-[0.24em] text-gold uppercase"
+            >
+              Hari Raya Istimewa
+            </p>
+            <p class="mt-1 text-xs text-cream/85">
+              {WEDDING.event.dayLabel} &middot; {WEDDING.event.hijriLabel}
+            </p>
+          </div>
 
           <!-- Doily Mukadimah dengan bunga melingkari tepi bawah -->
           <div class="relative mt-8 flex aspect-square w-full max-w-[360px] items-center justify-center sm:max-w-[390px]">
-            <img
-              src="/images/open-paper.webp"
-              alt=""
-              aria-hidden="true"
-              class="pointer-events-none absolute inset-0 h-full w-full object-contain drop-shadow-[0_22px_44px_rgba(0,0,0,0.45)]"
-            />
+            <div class="opening-doily-layer relative flex h-full w-full items-center justify-center">
+              <img
+                src="/images/open-paper.webp"
+                alt=""
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 h-full w-full object-contain drop-shadow-[0_22px_44px_rgba(0,0,0,0.45)]"
+              />
+
+              <div class="relative z-10 flex w-[70%] flex-col items-center px-1 pb-5 text-center text-[#5c3710]">
+                <img
+                  src="/images/bismillah.webp"
+                  alt="Bismillahirrahmanirrahim"
+                  class="w-28 sm:w-36"
+                />
+                <p class="mt-2.5 font-serif text-sm font-bold italic leading-snug text-[#7a4a14] sm:text-lg">
+                  Atas Berkat Rahmat
+                  <br />
+                  Allah Tabaraka wa Ta&apos;ala
+                </p>
+                <p class="mt-2.5 text-[11px] leading-relaxed text-[#4b3116] sm:text-xs">
+                  Berawal dari perkenalan yang tidak disangka menjadi titik niat
+                  untuk melangsungkan perjalanan ibadah panjang bersama.
+                </p>
+                <p class="mt-1.5 text-[11px] leading-relaxed text-[#4b3116] sm:text-xs">
+                  Ketetapan yang bukan kebetulan, semua telah tertulis dengan
+                  Pena-Nya.
+                </p>
+              </div>
+            </div>
+
             <img
               src="/images/flower.webp"
               alt=""
               aria-hidden="true"
-              class="pointer-events-none absolute -bottom-4 left-1/2 z-20 w-[106%] max-w-none -translate-x-1/2 object-contain drop-shadow-lg"
+              class="opening-flower-layer pointer-events-none absolute -bottom-4 left-1/2 z-20 w-[106%] max-w-none object-contain drop-shadow-lg"
             />
-
-            <div class="relative z-10 flex w-[70%] flex-col items-center px-1 pb-5 text-center text-[#5c3710]">
-              <img
-                src="/images/bismillah.webp"
-                alt="Bismillahirrahmanirrahim"
-                class="w-28 sm:w-36"
-              />
-              <p class="mt-2.5 font-serif text-sm font-bold italic leading-snug text-[#7a4a14] sm:text-lg">
-                Atas Berkat Rahmat
-                <br />
-                Allah Tabaraka wa Ta&apos;ala
-              </p>
-              <p class="mt-2.5 text-[11px] leading-relaxed text-[#4b3116] sm:text-xs">
-                Berawal dari perkenalan yang tidak disangka menjadi titik niat
-                untuk melangsungkan perjalanan ibadah panjang bersama.
-              </p>
-              <p class="mt-1.5 text-[11px] leading-relaxed text-[#4b3116] sm:text-xs">
-                Ketetapan yang bukan kebetulan, semua telah tertulis dengan
-                Pena-Nya.
-              </p>
-            </div>
           </div>
         </div>
       </section>
@@ -261,57 +286,59 @@ const resolvedMapsEmbedUrl = extractIframeSrc(WEDDING.media.mapsEmbedUrl);
         <div class="mt-9 space-y-10">
           <!-- 01: Jogja & Sumbawa (2.5D Tap-to-Reveal Story Sticker) -->
           <div data-reveal>
-            <button
-              type="button"
-              data-story-card
-              aria-expanded="false"
-              class="story-tap-card group relative block w-full cursor-pointer overflow-hidden rounded-2xl text-left focus:outline-none focus:ring-2 focus:ring-gold/70"
-            >
-              <img
-                src="/images/jogja-sumbawa.webp"
-                alt="Hanggar di Jogja dan Istiwa di Sumbawa"
-                loading="lazy"
-                class="scrapbook-card block w-full"
-              />
+            <div data-parallax data-py="16" data-rot="-2.4">
+              <button
+                type="button"
+                data-story-card
+                aria-expanded="false"
+                class="story-tap-card group relative block w-full cursor-pointer overflow-hidden rounded-2xl text-left focus:outline-none focus:ring-2 focus:ring-gold/70"
+              >
+                <img
+                  src="/images/jogja-sumbawa.webp"
+                  alt="Hanggar di Jogja dan Istiwa di Sumbawa"
+                  loading="lazy"
+                  class="scrapbook-card block w-full"
+                />
 
-              <!-- Clear cue badge -->
-              <span class="story-tap-hint absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full border border-gold/55 bg-emerald-deep/92 px-3 py-1.5 text-[11px] font-semibold text-cream shadow-lg backdrop-blur-xs transition-opacity duration-300">
-                <svg
-                  class="h-3.5 w-3.5 text-gold"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"
-                  />
-                </svg>
-                <span>Ketuk foto · lihat cerita</span>
-              </span>
-
-              <!-- Pop-up overlay story description -->
-              <div class="story-tap-overlay absolute inset-0 flex flex-col justify-between bg-[#07261b]/92 p-5 text-cream backdrop-blur-xs">
-                <div>
-                  <p class="font-hand text-lg text-gold">
-                    01 &middot; Dua Kota, Dua Cerita
-                  </p>
-                  <h3 class="mt-0.5 font-serif text-xl font-semibold text-cream">
-                    Hanggar di Jogja, Istiwa di Sumbawa
-                  </h3>
-                  <p class="mt-2.5 text-xs leading-relaxed text-cream/90 sm:text-sm">
-                    Masing-masing punya kisah dan cerita. Istiwa mengambil
-                    keputusan untuk merelakan jarak, mengkayakan pengamalan
-                    hidup, dan mengabdikan diri dengan merantau.
-                  </p>
-                </div>
-                <span class="self-end rounded-full border border-gold/40 px-3 py-1 text-[11px] font-medium text-gold">
-                  Ketuk lagi untuk tutup
+                <!-- Clear cue badge -->
+                <span class="story-tap-hint absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full border border-gold/55 bg-emerald-deep/92 px-3 py-1.5 text-[11px] font-semibold text-cream shadow-lg backdrop-blur-xs transition-opacity duration-300">
+                  <svg
+                    class="h-3.5 w-3.5 text-gold"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"
+                    />
+                  </svg>
+                  <span>Ketuk foto · lihat cerita</span>
                 </span>
-              </div>
-            </button>
+
+                <!-- Pop-up overlay story description -->
+                <div class="story-tap-overlay absolute inset-0 flex flex-col justify-between bg-[#07261b]/92 p-5 text-cream backdrop-blur-xs">
+                  <div>
+                    <p class="font-hand text-lg text-gold">
+                      01 &middot; Dua Kota, Dua Cerita
+                    </p>
+                    <h3 class="mt-0.5 font-serif text-xl font-semibold text-cream">
+                      Hanggar di Jogja, Istiwa di Sumbawa
+                    </h3>
+                    <p class="mt-2.5 text-xs leading-relaxed text-cream/90 sm:text-sm">
+                      Masing-masing punya kisah dan cerita. Istiwa mengambil
+                      keputusan untuk merelakan jarak, mengkayakan pengamalan
+                      hidup, dan mengabdikan diri dengan merantau.
+                    </p>
+                  </div>
+                  <span class="self-end rounded-full border border-gold/40 px-3 py-1 text-[11px] font-medium text-gold">
+                    Ketuk lagi untuk tutup
+                  </span>
+                </div>
+              </button>
+            </div>
             <p class="mt-2.5 text-center font-hand text-lg text-cream/85">
               01 &middot; Hanggar di Jogja, Istiwa di Sumbawa
             </p>
@@ -320,24 +347,42 @@ const resolvedMapsEmbedUrl = extractIframeSrc(WEDDING.media.mapsEmbedUrl);
           <!-- 02: Peta Jarak & Jejak Organisasi (terbuka langsung tanpa overlay, sebagai jeda visual) -->
           <div data-reveal class="space-y-4">
             <div class="relative mx-auto flex items-center justify-center px-1">
-              <img
-                src="/images/peta-jarak-tempuh.webp"
-                alt="Peta jarak tempuh Yogyakarta ke Sumbawa"
-                loading="lazy"
-                class="scrapbook-card w-[84%] -rotate-1"
-              />
-              <img
-                src="/images/pin-fim.webp"
-                alt="Pin Forum Indonesia Muda"
-                loading="lazy"
-                class="relative z-10 -ml-10 mt-14 h-14 w-14 shrink-0 -rotate-6 object-contain drop-shadow-lg transition-transform duration-300 hover:rotate-6 hover:scale-110"
-              />
-              <img
-                src="/images/pin-ahlan.webp"
-                alt="Pin Ahlan"
-                loading="lazy"
-                class="relative z-20 -ml-4 -mt-12 h-14 w-14 shrink-0 rotate-6 object-contain drop-shadow-lg transition-transform duration-300 hover:-rotate-6 hover:scale-110"
-              />
+              <div data-parallax data-py="12" class="w-[84%]">
+                <img
+                  src="/images/peta-jarak-tempuh.webp"
+                  alt="Peta jarak tempuh Yogyakarta ke Sumbawa"
+                  loading="lazy"
+                  class="scrapbook-card w-full -rotate-1"
+                />
+              </div>
+              <div
+                data-parallax
+                data-px="-18"
+                data-py="34"
+                data-rot="-11"
+                class="relative z-10 -ml-10 mt-14 shrink-0"
+              >
+                <img
+                  src="/images/pin-fim.webp"
+                  alt="Pin Forum Indonesia Muda"
+                  loading="lazy"
+                  class="h-14 w-14 -rotate-6 object-contain drop-shadow-lg transition-transform duration-300 hover:rotate-6 hover:scale-110"
+                />
+              </div>
+              <div
+                data-parallax
+                data-px="18"
+                data-py="40"
+                data-rot="11"
+                class="relative z-20 -ml-4 -mt-12 shrink-0"
+              >
+                <img
+                  src="/images/pin-ahlan.webp"
+                  alt="Pin Ahlan"
+                  loading="lazy"
+                  class="h-14 w-14 rotate-6 object-contain drop-shadow-lg transition-transform duration-300 hover:-rotate-6 hover:scale-110"
+                />
+              </div>
             </div>
 
             <div class="rounded-2xl border border-gold/25 bg-emerald-deep/70 p-5 text-center shadow-lg">
@@ -353,56 +398,58 @@ const resolvedMapsEmbedUrl = extractIframeSrc(WEDDING.media.mapsEmbedUrl);
 
           <!-- 03: Stasiun Tugu (2.5D Tap-to-Reveal Story Sticker) -->
           <div data-reveal>
-            <button
-              type="button"
-              data-story-card
-              aria-expanded="false"
-              class="story-tap-card group relative block w-full cursor-pointer overflow-hidden rounded-2xl text-left focus:outline-none focus:ring-2 focus:ring-gold/70"
-            >
-              <img
-                src="/images/stasiun-tugu.webp"
-                alt="Ilustrasi pertemuan di Stasiun Yogyakarta"
-                loading="lazy"
-                class="scrapbook-card block w-full"
-              />
+            <div data-parallax data-py="16" data-rot="2.4">
+              <button
+                type="button"
+                data-story-card
+                aria-expanded="false"
+                class="story-tap-card group relative block w-full cursor-pointer overflow-hidden rounded-2xl text-left focus:outline-none focus:ring-2 focus:ring-gold/70"
+              >
+                <img
+                  src="/images/stasiun-tugu.webp"
+                  alt="Ilustrasi pertemuan di Stasiun Yogyakarta"
+                  loading="lazy"
+                  class="scrapbook-card block w-full"
+                />
 
-              <span class="story-tap-hint absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full border border-gold/55 bg-emerald-deep/92 px-3 py-1.5 text-[11px] font-semibold text-cream shadow-lg backdrop-blur-xs transition-opacity duration-300">
-                <svg
-                  class="h-3.5 w-3.5 text-gold"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"
-                  />
-                </svg>
-                <span>Ketuk foto · lihat cerita</span>
-              </span>
-
-              <div class="story-tap-overlay absolute inset-0 flex flex-col justify-between bg-[#07261b]/92 p-5 text-cream backdrop-blur-xs">
-                <div>
-                  <p class="font-hand text-lg text-gold">
-                    03 &middot; Momen yang Menjadi Mula
-                  </p>
-                  <h3 class="mt-0.5 font-serif text-xl font-semibold text-cream">
-                    Dari Sapaan Menuju Niat Baik
-                  </h3>
-                  <p class="mt-2 text-xs leading-relaxed text-cream/90 sm:text-sm">
-                    Hingga dalam suatu sempat dari peristiwa penting menjadi
-                    mula, sapaan itu menyemai benih kasih sayang yang tumbuh
-                    atas ijin-Nya. Frekuensi, duka-lara, dan tawa-canda mewarnai
-                    proses menuju keputusan indah untuk menikah.
-                  </p>
-                </div>
-                <span class="self-end rounded-full border border-gold/40 px-3 py-1 text-[11px] font-medium text-gold">
-                  Ketuk lagi untuk tutup
+                <span class="story-tap-hint absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full border border-gold/55 bg-emerald-deep/92 px-3 py-1.5 text-[11px] font-semibold text-cream shadow-lg backdrop-blur-xs transition-opacity duration-300">
+                  <svg
+                    class="h-3.5 w-3.5 text-gold"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"
+                    />
+                  </svg>
+                  <span>Ketuk foto · lihat cerita</span>
                 </span>
-              </div>
-            </button>
+
+                <div class="story-tap-overlay absolute inset-0 flex flex-col justify-between bg-[#07261b]/92 p-5 text-cream backdrop-blur-xs">
+                  <div>
+                    <p class="font-hand text-lg text-gold">
+                      03 &middot; Momen yang Menjadi Mula
+                    </p>
+                    <h3 class="mt-0.5 font-serif text-xl font-semibold text-cream">
+                      Dari Sapaan Menuju Niat Baik
+                    </h3>
+                    <p class="mt-2 text-xs leading-relaxed text-cream/90 sm:text-sm">
+                      Hingga dalam suatu sempat dari peristiwa penting menjadi
+                      mula, sapaan itu menyemai benih kasih sayang yang tumbuh
+                      atas ijin-Nya. Frekuensi, duka-lara, dan tawa-canda
+                      mewarnai proses menuju keputusan indah untuk menikah.
+                    </p>
+                  </div>
+                  <span class="self-end rounded-full border border-gold/40 px-3 py-1 text-[11px] font-medium text-gold">
+                    Ketuk lagi untuk tutup
+                  </span>
+                </div>
+              </button>
+            </div>
             <p class="mt-2.5 text-center font-hand text-lg text-cream/85">
               03 &middot; Dari Sapaan Menuju Niat Baik
             </p>
@@ -690,9 +737,15 @@ const resolvedMapsEmbedUrl = extractIframeSrc(WEDDING.media.mapsEmbedUrl);
             <div id="rsvp-envelope-wrap" class="rsvp-collapse">
               <div>
                 <div class="rsvp-envelope-scene flex flex-col items-center justify-center rounded-3xl border border-gold/30 bg-emerald-deep/75 px-6 pt-8 pb-6 text-center shadow-xl">
+                  {existingRsvp && (
+                    <span class="mb-3 inline-flex items-center gap-1.5 rounded-full border border-mint/40 bg-mint/15 px-3 py-1 text-[11px] font-semibold text-mint">
+                      Sudah konfirmasi: {existingStatusLabel}
+                    </span>
+                  )}
                   <p class="text-xs leading-relaxed text-cream/85 sm:text-sm">
-                    Ketuk amplop di bawah untuk mengisi konfirmasi kehadiran dan
-                    mengirimkan doa restu.
+                    {existingRsvp
+                      ? "Ketuk amplop di bawah jika ingin memperbarui konfirmasi kehadiran atau ucapan Anda."
+                      : "Ketuk amplop di bawah untuk mengisi konfirmasi kehadiran dan mengirimkan doa restu."}
                   </p>
 
                   <button
@@ -781,8 +834,14 @@ const resolvedMapsEmbedUrl = extractIframeSrc(WEDDING.media.mapsEmbedUrl);
               <div>
                 <div class="paper-note rounded-3xl p-6">
                   <h3 class="font-serif text-2xl font-bold text-emerald-deep">
-                    Kirim Konfirmasi
+                    {existingRsvp ? "Perbarui Konfirmasi" : "Kirim Konfirmasi"}
                   </h3>
+                  {existingRsvp && (
+                    <p class="mt-1.5 rounded-xl bg-emerald-deep/10 px-3 py-2 text-xs text-emerald-deep">
+                      Status sebelumnya: <strong>{existingStatusLabel}</strong>.
+                      Kirim ulang untuk memperbarui tanpa membuat data ganda.
+                    </p>
+                  )}
                   <form id="rsvp-form" class="mt-4 space-y-3.5">
                     <input type="hidden" name="guest_slug" value={guestSlug} />
                     <div class="hidden" aria-hidden="true">
@@ -827,13 +886,33 @@ const resolvedMapsEmbedUrl = extractIframeSrc(WEDDING.media.mapsEmbedUrl);
                           required
                           class="mt-1 w-full rounded-xl border border-emerald-deep/20 bg-white px-2.5 py-2.5 text-sm text-emerald-deep outline-none transition focus:border-emerald-deep focus:ring-2 focus:ring-emerald-deep/20"
                         >
-                          <option value="hadir">InsyaAllah Hadir</option>
-                          <option value="ragu">Masih Ragu</option>
-                          <option value="tidak">Berhalangan</option>
+                          <option
+                            value="hadir"
+                            selected={initialAttendance === "hadir"}
+                          >
+                            InsyaAllah Hadir
+                          </option>
+                          <option
+                            value="ragu"
+                            selected={initialAttendance === "ragu"}
+                          >
+                            Masih Ragu
+                          </option>
+                          <option
+                            value="tidak"
+                            selected={initialAttendance === "tidak"}
+                          >
+                            Berhalangan
+                          </option>
                         </select>
                       </div>
 
-                      <div id="guest-count-wrap">
+                      <div
+                        id="guest-count-wrap"
+                        class={
+                          initialAttendance === "tidak" ? "opacity-50" : ""
+                        }
+                      >
                         <label
                           for="guest_count"
                           class="block text-xs font-semibold text-emerald-deep sm:text-sm"
@@ -846,7 +925,8 @@ const resolvedMapsEmbedUrl = extractIframeSrc(WEDDING.media.mapsEmbedUrl);
                           type="number"
                           min="1"
                           max="10"
-                          value="1"
+                          value={initialGuestCount}
+                          disabled={initialAttendance === "tidak"}
                           class="mt-1 w-full rounded-xl border border-emerald-deep/20 bg-white px-3 py-2.5 text-sm text-emerald-deep outline-none transition focus:border-emerald-deep focus:ring-2 focus:ring-emerald-deep/20"
                         />
                       </div>
@@ -866,7 +946,7 @@ const resolvedMapsEmbedUrl = extractIframeSrc(WEDDING.media.mapsEmbedUrl);
                         maxlength="500"
                         placeholder="Tuliskan doa dan ucapan hangat untuk Istiwa & Hanggar..."
                         class="mt-1 w-full rounded-xl border border-emerald-deep/20 bg-white px-3.5 py-2.5 text-sm text-emerald-deep outline-none transition focus:border-emerald-deep focus:ring-2 focus:ring-emerald-deep/20"
-                      ></textarea>
+                      >{initialMessage}</textarea>
                     </div>
 
                     <p
@@ -877,9 +957,12 @@ const resolvedMapsEmbedUrl = extractIframeSrc(WEDDING.media.mapsEmbedUrl);
                     <button
                       id="rsvp-submit"
                       type="submit"
+                      data-has-existing={existingRsvp ? "1" : "0"}
                       class="w-full cursor-pointer rounded-xl bg-emerald-deep px-5 py-3 text-sm font-semibold text-cream shadow-md transition hover:bg-emerald-mid disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      Kirim RSVP &amp; Ucapan
+                      {existingRsvp
+                        ? "Perbarui RSVP & Ucapan"
+                        : "Kirim RSVP & Ucapan"}
                     </button>
                   </form>
                 </div>
@@ -982,22 +1065,40 @@ const resolvedMapsEmbedUrl = extractIframeSrc(WEDDING.media.mapsEmbedUrl);
     </main>
   </div>
 
-  <!-- FLOATING AUDIO PLAYER -->
+  <!-- FLOATING QUICK-NAV + AUDIO PLAYER -->
   <audio id="bgm-audio" src={WEDDING.media.bgmUrl} loop preload="none"></audio>
-  <button
-    id="music-toggle"
-    type="button"
-    aria-label="Putar atau jeda musik latar"
-    class="fixed right-4 bottom-4 z-40 hidden cursor-pointer items-center gap-2 rounded-full border border-gold/50 bg-emerald-deep/90 px-3.5 py-2 text-xs font-semibold text-cream shadow-xl backdrop-blur-md transition hover:bg-emerald-mid"
+  <nav
+    id="floating-dock"
+    aria-label="Navigasi cepat"
+    class="fixed right-4 bottom-4 z-40 hidden items-center gap-1.5 rounded-full border border-gold/45 bg-emerald-deep/92 p-1.5 text-xs font-semibold text-cream shadow-2xl backdrop-blur-md"
   >
-    <span
-      id="music-dot"
-      class="inline-flex h-4 w-4 items-center justify-center rounded-full border border-gold text-[9px] text-gold"
+    <a
+      href="#acara"
+      class="rounded-full px-3 py-1.5 text-cream/90 transition hover:bg-gold/15 hover:text-gold"
     >
-      &#9835;
-    </span>
-    <span id="music-label">Musik</span>
-  </button>
+      Acara
+    </a>
+    <a
+      href="#rsvp"
+      class="rounded-full px-3 py-1.5 text-cream/90 transition hover:bg-gold/15 hover:text-gold"
+    >
+      RSVP
+    </a>
+    <button
+      id="music-toggle"
+      type="button"
+      aria-label="Putar atau jeda musik latar"
+      class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-gold/40 bg-emerald-mid/70 px-3 py-1.5 text-xs font-semibold text-cream transition hover:bg-emerald-mid"
+    >
+      <span
+        id="music-dot"
+        class="inline-flex h-4 w-4 items-center justify-center rounded-full border border-gold text-[9px] text-gold"
+      >
+        &#9835;
+      </span>
+      <span id="music-label">Musik</span>
+    </button>
+  </nav>
 </BaseLayout>
 
 <script>
@@ -1018,10 +1119,11 @@ const resolvedMapsEmbedUrl = extractIframeSrc(WEDDING.media.mapsEmbedUrl);
     });
   });
 
-  // Cover unlock + camera dolly-out reveal + music start
+  // Cover unlock + 3-stage camera pan/dolly-out + floating dock + music start
   const cover = document.getElementById("cover-overlay");
   const openBtn = document.getElementById("open-invitation-btn");
   const openingDolly = document.getElementById("opening-dolly");
+  const floatingDock = document.getElementById("floating-dock");
   const audio = document.getElementById("bgm-audio") as HTMLAudioElement | null;
   const musicToggle = document.getElementById("music-toggle");
   const musicDot = document.getElementById("music-dot");
@@ -1030,7 +1132,7 @@ const resolvedMapsEmbedUrl = extractIframeSrc(WEDDING.media.mapsEmbedUrl);
 
   function syncMusicUi(playing: boolean) {
     if (!musicLabel || !musicDot) return;
-    musicLabel.textContent = playing ? "Musik: Nyala" : "Musik: Jeda";
+    musicLabel.textContent = playing ? "Nyala" : "Jeda";
     musicDot.classList.toggle("animate-spin-slow", playing);
     musicDot.classList.toggle("opacity-40", !playing);
   }
@@ -1044,28 +1146,28 @@ const resolvedMapsEmbedUrl = extractIframeSrc(WEDDING.media.mapsEmbedUrl);
     cover?.classList.add("is-opening", "pointer-events-none");
     document.body.classList.remove("cover-locked");
 
-    // Trigger #193-style camera dolly-out right as curtains part
+    // Trigger 3-stage camera pan + dolly-out right as curtains part
     requestAnimationFrame(() => {
       openingDolly?.classList.add("is-entered");
+    });
+    setTimeout(() => {
       openingDolly
         ?.querySelectorAll("[data-split-text]")
         .forEach((node) => node.classList.add("is-visible"));
-    });
+    }, 1350);
 
-    setTimeout(() => cover?.remove(), 900);
+    setTimeout(() => {
+      cover?.remove();
+      floatingDock?.classList.remove("hidden");
+      floatingDock?.classList.add("inline-flex");
+    }, 900);
 
     if (audio && audioAvailable) {
       try {
         await audio.play();
-        musicToggle?.classList.remove("hidden");
-        musicToggle?.classList.add("inline-flex");
         syncMusicUi(true);
       } catch {
-        if (audioAvailable) {
-          musicToggle?.classList.remove("hidden");
-          musicToggle?.classList.add("inline-flex");
-          syncMusicUi(false);
-        }
+        syncMusicUi(false);
       }
     }
   });
@@ -1225,7 +1327,107 @@ const resolvedMapsEmbedUrl = extractIframeSrc(WEDDING.media.mapsEmbedUrl);
     });
   });
 
-  // Subtle calm scroll reveal + split-text trigger
+  // Copy address button
+  const copyAddressBtn = document.getElementById("copy-address-btn");
+  copyAddressBtn?.addEventListener("click", async () => {
+    const addr = copyAddressBtn.getAttribute("data-address") || "";
+    if (!addr) return;
+    try {
+      await navigator.clipboard.writeText(addr);
+      copyAddressBtn.textContent = "Alamat Tersalin";
+      setTimeout(() => {
+        copyAddressBtn.textContent = "Salin Alamat";
+      }, 1800);
+    } catch {
+      copyAddressBtn.textContent = "Gagal Menyalin";
+      setTimeout(() => {
+        copyAddressBtn.textContent = "Salin Alamat";
+      }, 1800);
+    }
+  });
+
+  // Scroll-driven 2.5D parallax lerp engine (inspired by sample-2.mp4, 0% CPU when idle)
+  const reduceMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+  if (!reduceMotion) {
+    interface ParallaxNode {
+      el: HTMLElement;
+      px: number;
+      py: number;
+      rot: number;
+      curX: number;
+      curY: number;
+      curR: number;
+    }
+
+    const parallaxNodes: ParallaxNode[] = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-parallax]"),
+    ).map((el) => ({
+      el,
+      px: Number(el.dataset.px || 0),
+      py: Number(el.dataset.py || 0),
+      rot: Number(el.dataset.rot || 0),
+      curX: 0,
+      curY: 0,
+      curR: 0,
+    }));
+
+    if (parallaxNodes.length > 0) {
+      let rafId = 0;
+      const clamp = (v: number, lo: number, hi: number) =>
+        Math.max(lo, Math.min(hi, v));
+
+      const stepParallax = () => {
+        rafId = 0;
+        const vh = window.innerHeight || 800;
+        let moving = false;
+
+        for (const item of parallaxNodes) {
+          const rect = item.el.getBoundingClientRect();
+          if (rect.bottom < -160 || rect.top > vh + 160) continue;
+          const center = rect.top + rect.height * 0.5;
+          const progress = clamp((center - vh * 0.5) / (vh * 0.72), -1, 1);
+
+          const targetX = progress * item.px;
+          const targetY = progress * item.py;
+          const targetR = progress * item.rot;
+
+          item.curX += (targetX - item.curX) * 0.14;
+          item.curY += (targetY - item.curY) * 0.14;
+          item.curR += (targetR - item.curR) * 0.14;
+
+          if (
+            Math.abs(targetX - item.curX) > 0.06 ||
+            Math.abs(targetY - item.curY) > 0.06 ||
+            Math.abs(targetR - item.curR) > 0.04
+          ) {
+            moving = true;
+          } else {
+            item.curX = targetX;
+            item.curY = targetY;
+            item.curR = targetR;
+          }
+
+          item.el.style.transform = `translate3d(${item.curX.toFixed(2)}px, ${item.curY.toFixed(2)}px, 0) rotate(${item.curR.toFixed(2)}deg)`;
+        }
+
+        if (moving) {
+          rafId = requestAnimationFrame(stepParallax);
+        }
+      };
+
+      const scheduleParallax = () => {
+        if (!rafId) rafId = requestAnimationFrame(stepParallax);
+      };
+
+      window.addEventListener("scroll", scheduleParallax, { passive: true });
+      window.addEventListener("resize", scheduleParallax, { passive: true });
+      scheduleParallax();
+    }
+  }
+
+  // Subtle calm scroll reveal + split-text trigger (skip opening header so it syncs with 3-stage pan)
   const revealEls = document.querySelectorAll(
     "[data-reveal], [data-split-text]",
   );
@@ -1240,7 +1442,10 @@ const resolvedMapsEmbedUrl = extractIframeSrc(WEDDING.media.mapsEmbedUrl);
     },
     { threshold: 0.14 },
   );
-  revealEls.forEach((el) => observer.observe(el));
+  revealEls.forEach((el) => {
+    if (openingDolly && openingDolly.contains(el)) return;
+    observer.observe(el);
+  });
 
   // Tabletop choreographed flat-lay animation + tap interaction
   const tabletopStage = document.getElementById("tabletop-stage");
@@ -1448,14 +1653,19 @@ const resolvedMapsEmbedUrl = extractIframeSrc(WEDDING.media.mapsEmbedUrl);
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal mengirim konfirmasi.");
 
-      feedbackEl.textContent =
-        "Terima kasih! Konfirmasi dan doa Anda sudah tersimpan.";
+      feedbackEl.textContent = data.updated
+        ? "Konfirmasi dan doa Anda berhasil diperbarui!"
+        : "Terima kasih! Konfirmasi dan doa Anda sudah tersimpan.";
       feedbackEl.className =
         "rounded-xl bg-emerald-deep/10 px-3.5 py-2.5 text-xs font-medium text-emerald-deep sm:text-sm";
-      const msgEl = document.getElementById(
-        "message",
-      ) as HTMLTextAreaElement | null;
-      if (msgEl) msgEl.value = "";
+      if (payload.guest_slug) {
+        submitBtn.dataset.hasExisting = "1";
+      } else {
+        const msgEl = document.getElementById(
+          "message",
+        ) as HTMLTextAreaElement | null;
+        if (msgEl) msgEl.value = "";
+      }
       await loadWishes();
     } catch (err) {
       feedbackEl.textContent =
@@ -1464,7 +1674,10 @@ const resolvedMapsEmbedUrl = extractIframeSrc(WEDDING.media.mapsEmbedUrl);
         "rounded-xl bg-red-100 px-3.5 py-2.5 text-xs font-medium text-red-800 sm:text-sm";
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = "Kirim RSVP & Ucapan";
+      submitBtn.textContent =
+        submitBtn.dataset.hasExisting === "1"
+          ? "Perbarui RSVP & Ucapan"
+          : "Kirim RSVP & Ucapan";
     }
   });
 
