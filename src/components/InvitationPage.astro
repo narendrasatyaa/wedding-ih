@@ -8,7 +8,7 @@ interface Props {
 }
 
 const { guestName = "", guestSlug = "" } = Astro.props;
-const displayGuest = guestName.trim() || "Saudara/i & Sahabat";
+const displayGuest = guestName.trim() || "Keluarga & Kerabat Terkasih";
 
 function extractIframeSrc(input: string): string {
   const trimmed = input.trim();
@@ -56,23 +56,26 @@ const resolvedMapsEmbedUrl = extractIframeSrc(WEDDING.media.mapsEmbedUrl);
           class="pointer-events-none absolute -bottom-2 left-1/2 z-20 w-[104%] max-w-none -translate-x-1/2 object-contain drop-shadow-md"
         />
 
-        <div class="relative z-10 flex w-[78%] flex-col items-center justify-center text-center text-[#243227]">
+        <div class="relative z-10 flex w-[85%] -translate-y-2 flex-col items-center justify-center gap-1 text-center text-[#243227] sm:w-[78%] sm:-translate-y-3">
           <img
             src="/images/bismillah.webp"
             alt="Bismillahirrahmanirrahim"
-            class="w-24 sm:w-32"
+            class="w-24 object-contain sm:w-32"
           />
+
           <img
             src="/images/hati-bahagia.webp"
             alt="Hanggar & Istiwa — Hati Bahagia"
-            class="mt-2 w-48 object-contain drop-shadow-[0_4px_12px_rgba(122,77,14,0.22)] sm:w-60"
+            class="w-52 object-contain drop-shadow-[0_4px_12px_rgba(122,77,14,0.22)] sm:w-64"
           />
+
           <img
             src="/images/letter-ih.webp"
             alt="The Wedding of Istiwa & Hanggar"
-            class="mt-1.5 w-36 drop-shadow-[0_2px_2px_rgba(255,255,255,0.7)] sm:w-44"
+            class="w-40 object-contain drop-shadow-[0_2px_2px_rgba(255,255,255,0.7)] sm:w-48"
           />
-          <p class="mt-1 font-serif text-[11px] font-semibold tracking-[0.14em] text-gold-dark uppercase sm:text-xs">
+
+          <p class="mt-1 font-serif text-[11px] font-semibold tracking-[0.14em] leading-tight text-gold-dark uppercase sm:text-xs">
             {WEDDING.event.dayLabel}
           </p>
         </div>

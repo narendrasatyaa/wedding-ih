@@ -6,11 +6,16 @@ import { isDbConfigured } from '../lib/db';
 const authed = isAdminAuthenticated(Astro.cookies);
 const adminConfigured = isAdminConfigured();
 const dbConfigured = isDbConfigured();
-const siteOrigin = (
+const configuredSiteUrl = (
   process.env.PUBLIC_SITE_URL ||
   import.meta.env.PUBLIC_SITE_URL ||
-  Astro.url.origin
-).replace(/\/$/, '');
+  ''
+)
+  .trim()
+  .replace(/\/$/, '');
+const siteOrigin = /^https?:\/\/(localhost|127\.0\.0\.1)\b/i.test(configuredSiteUrl)
+  ? ''
+  : configuredSiteUrl;
 ---
 
 <BaseLayout title="Admin Dashboard — Istiwa & Hanggar">
@@ -257,7 +262,11 @@ const siteOrigin = (
 
   const adminApp = document.getElementById('admin-app');
   if (adminApp) {
-    const origin = adminApp.dataset.origin || window.location.origin;
+    const configuredOrigin = (adminApp.dataset.origin || '').trim();
+    const origin =
+      configuredOrigin && !/^https?:\/\/(localhost|127\.0\.0\.1)\b/i.test(configuredOrigin)
+        ? configuredOrigin
+        : window.location.origin;
 
     interface GuestRow {
       id: number;
