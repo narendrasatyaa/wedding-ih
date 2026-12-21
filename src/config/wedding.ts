@@ -23,10 +23,10 @@ export const WEDDING = {
     title: 'Akad Nikah Istiwa & Hanggar',
     dayLabel: "Jum'at, 1 Januari 2027M",
     hijriLabel: '23 Rajab 1448H',
-    timeLabel: '08.00 WIB — selesai',
+    timeLabel: '08.00 WIB — 11.30 WIB',
     // ISO timestamp for countdown & calendar (.ics)
     startIso: '2027-01-01T08:00:00+07:00',
-    endIso: '2027-01-01T11:00:00+07:00',
+    endIso: '2027-01-01T11:30:00+07:00',
     venueName: 'Rumah Keluarga Bapak Abdul Kafi',
     address: 'Dukuh Manggis, Desa Kaliloka, Kecamatan Sirampog, Kabupaten Brebes',
   },
