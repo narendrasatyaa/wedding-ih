@@ -70,5 +70,10 @@ export function setAdminCookie(cookies: AstroCookies): void {
 }
 
 export function clearAdminCookie(cookies: AstroCookies): void {
-  cookies.delete(ADMIN_COOKIE_NAME, { path: '/' });
+  cookies.delete(ADMIN_COOKIE_NAME, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: import.meta.env.PROD,
+    path: '/',
+  });
 }

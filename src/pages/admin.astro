@@ -4,6 +4,7 @@ import { isAdminAuthenticated, isAdminConfigured } from '../lib/auth';
 import { isDbConfigured } from '../lib/db';
 
 const authed = isAdminAuthenticated(Astro.cookies);
+Astro.response.headers.set('Cache-Control', 'no-store');
 const adminConfigured = isAdminConfigured();
 const dbConfigured = isDbConfigured();
 const configuredSiteUrl = (
@@ -267,8 +268,16 @@ const siteOrigin = /^https?:\/\/(localhost|127\.0\.0\.1)\b/i.test(configuredSite
   });
 
   document.getElementById('logout-btn')?.addEventListener('click', async () => {
-    await fetch('/api/admin/login', { method: 'DELETE' });
-    window.location.reload();
+    const res = await fetch('/api/admin/login', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+    });
+    if (!res.ok) {
+      alert('Gagal logout. Coba muat ulang halaman.');
+      return;
+    }
+    window.location.replace('/admin');
   });
 
   const adminApp = document.getElementById('admin-app');
@@ -511,14 +520,30 @@ const siteOrigin = /^https?:\/\/(localhost|127\.0\.0\.1)\b/i.test(configuredSite
 
       const delGuestId = target.getAttribute('data-del-guest');
       if (delGuestId && confirm('Hapus tamu ini dari daftar?')) {
-        await fetch(`/api/admin/guests?id=${delGuestId}`, { method: 'DELETE' });
+        const res = await fetch(`/api/admin/guests?id=${delGuestId}`, {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+        });
+        if (!res.ok) {
+          alert('Gagal menghapus tamu.');
+          return;
+        }
         await loadData();
         return;
       }
 
       const delRsvpId = target.getAttribute('data-del-rsvp');
       if (delRsvpId && confirm('Hapus RSVP/ucapan ini?')) {
-        await fetch(`/api/admin/rsvp?id=${delRsvpId}`, { method: 'DELETE' });
+        const res = await fetch(`/api/admin/rsvp?id=${delRsvpId}`, {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+        });
+        if (!res.ok) {
+          alert('Gagal menghapus RSVP.');
+          return;
+        }
         await loadData();
       }
     });

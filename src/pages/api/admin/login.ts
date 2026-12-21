@@ -35,7 +35,10 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   setAdminCookie(cookies);
   return new Response(JSON.stringify({ ok: true }), {
     status: 200,
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store',
+    },
   });
 };
 
@@ -43,6 +46,9 @@ export const DELETE: APIRoute = async ({ cookies }) => {
   clearAdminCookie(cookies);
   return new Response(JSON.stringify({ ok: true }), {
     status: 200,
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store',
+    },
   });
 };
